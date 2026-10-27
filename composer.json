@@ -1,6 +1,7 @@
 {
     "name": "erikwang2013/poster-php",
     "description": "PHP captcha (click/rotate/slider) and poster generation — framework-agnostic with adapters for Laravel, ThinkPHP, Webman, Hyperf, Yii2, Yii3.",
+    "homepage": "https://package.erik.xyz/poster/",
     "type": "library",
     "license": "MIT",
     "keywords": ["captcha", "poster", "image", "qr-code", "laravel", "thinkphp", "webman", "hyperf", "yii", "yii2", "yii3"],

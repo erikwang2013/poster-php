@@ -62,8 +62,12 @@ class CaptchaServiceProvider extends ServiceProvider
 
         // 图片端点（可选）：默认关闭，应用侧也可以自己写 Route::get('/captcha/{key}', ...)
         if (config('poster.captcha.route.enabled', false)) {
-            Route::get(config('poster.captcha.route.path') ?: '/captcha/{key}', [CaptchaImageController::class, 'show'])
-                ->name('poster.captcha.image');
+            // 控制器需要 {key} 参数；自定义路径未带占位符时补上，避免路由命中后缺参
+            $path = config('poster.captcha.route.path') ?: '/captcha/{key}';
+            if (!str_contains($path, '{key}')) {
+                $path = rtrim($path, '/') . '/{key}';
+            }
+            Route::get($path, [CaptchaImageController::class, 'show'])->name('poster.captcha.image');
         }
 
         // 'captcha:key' 字符串规则；对象写法见 Rules\CaptchaRule

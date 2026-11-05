@@ -22,6 +22,20 @@ class ImagickDriverTest extends TestCase
         }
     }
 
+    /** 非光栅文件（SVG）必须在交给 ImageMagick 前拒绝，避免 delegate 解析 */
+    public function testLoadRejectsNonRasterFile(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'poster-svg-');
+        file_put_contents($path, '<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('Cannot read image');
+            (new ImagickDriver())->load($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
     /** 验证 create 后尺寸正确且资源为 Imagick 实例。 */
     public function testCreateSetsSize(): void
     {

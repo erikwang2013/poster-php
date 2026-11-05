@@ -168,6 +168,25 @@ class GdDriverGuardTest extends TestCase
         $overlay->destroy();
     }
 
+    /** 写路径拒绝 stream wrapper，避免把文件写入引向 php:// / http:// 等协议 */
+    public function testSaveRejectsStreamWrapperPath(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Stream wrapper');
+        (new GdDriver())->create(10, 10)->save('php://memory', 'png');
+    }
+
+    /** shadow.blur 必须有上限：模板可传入的超大值会按 (w + 2*blur)² 分配画布 */
+    public function testShadowBlurIsClamped(): void
+    {
+        $canvas = (new GdDriver())->create(20, 20);
+        $overlay = (new GdDriver())->create(8, 8);
+        $canvas->image($overlay, 0, 0, ['shadow' => ['blur' => PHP_INT_MAX]]);
+        $this->assertSame(['width' => 20, 'height' => 20], $canvas->getSize());
+        $overlay->destroy();
+        $canvas->destroy();
+    }
+
     /** destroy() 可重复调用，且 __destruct 不报错。 */
     public function testDestroyIsIdempotent(): void
     {

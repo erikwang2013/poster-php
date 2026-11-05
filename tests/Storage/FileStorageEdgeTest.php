@@ -38,6 +38,16 @@ class FileStorageEdgeTest extends TestCase
         $this->assertNull($this->storage->get('corrupt'));
     }
 
+    /** 数据不是数组时按损坏处理，不能把标量交给 array_merge（旧实现抛 TypeError） */
+    public function testGetNonArrayDataReturnsNull(): void
+    {
+        file_put_contents(
+            $this->tempDir . '/' . md5('scalar') . '.json',
+            json_encode(['data' => 'not-an-array', 'expire_at' => time() + 60, 'attempts' => 0])
+        );
+        $this->assertNull($this->storage->get('scalar'));
+    }
+
     /** 测试 get() 读取空文件时返回 null */
     public function testGetEmptyFileReturnsNull(): void
     {

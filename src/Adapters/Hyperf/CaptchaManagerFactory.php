@@ -11,7 +11,8 @@ class CaptchaManagerFactory
 {
     public function __invoke(): CaptchaManager
     {
-        PosterConfig::load(dirname(__DIR__, 3) . '/config/poster.php');
+        // 自动发现项目 config/autoload/poster.php，找不到再回落包内默认值
+        PosterConfig::load();
         return new CaptchaManager(
             DriverFactory::create(PosterConfig::get('image.driver')),
             StorageFactory::create(PosterConfig::get('captcha.storage'))

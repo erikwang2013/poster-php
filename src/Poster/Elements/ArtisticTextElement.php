@@ -18,7 +18,8 @@ class ArtisticTextElement extends AbstractElement
         $text  = $this->options['text'] ?? $this->options['content'] ?? '';
         $x     = intval($this->options['x'] ?? 0);
         $y     = intval($this->options['y'] ?? 0);
-        $size  = intval($this->options['size'] ?? 48);
+        // 与驱动同一上限：gradient 分支直接用 imagettfbbox/画布，不经过驱动字号钳制
+        $size  = max(1, min(2000, intval($this->options['size'] ?? 48)));
         $font  = $this->font();
         $style = $this->options['style'] ?? 'stroke';
 
@@ -38,7 +39,8 @@ class ArtisticTextElement extends AbstractElement
             case 'stroke':
                 // Text outline/stroke effect
                 $strokeColor = $this->options['strokeColor'] ?? '#000000';
-                $strokeWidth = intval($this->options['strokeWidth'] ?? 1);
+                // 每层描边是 (2w+1)² 次文本绘制，未钳制的模板值可打满 CPU
+                $strokeWidth = max(0, min(10, intval($this->options['strokeWidth'] ?? 1)));
                 for ($ox = -$strokeWidth; $ox <= $strokeWidth; $ox++) {
                     for ($oy = -$strokeWidth; $oy <= $strokeWidth; $oy++) {
                         if ($ox === 0 && $oy === 0) continue;

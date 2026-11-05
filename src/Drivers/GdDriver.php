@@ -134,7 +134,8 @@ class GdDriver implements ImageDriverInterface
         $this->requireImage();
         // 未显式传 font 时用配置的默认字体（image.font）；显式传 null 可退回 GD 内置位图字体
         $fontFile = array_key_exists('font', $options) ? $options['font'] : PosterConfig::get('image.font');
-        $size     = $options['size'] ?? 16;
+        // 字号上限：模板传入的超大值会让 FreeType 分配巨型字形位图
+        $size     = min(2000.0, max(1.0, floatval($options['size'] ?? 16)));
         $color    = $options['color'] ?? '#000000';
         $angle    = $options['angle'] ?? 0;
         $maxWidth = $options['maxWidth'] ?? 0;
@@ -403,6 +404,7 @@ class GdDriver implements ImageDriverInterface
     public function save(string $path, string $format = 'jpg', int $quality = 90): bool
     {
         $this->requireImage();
+        self::assertLocalPath($path);
         $dir = dirname($path);
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
@@ -515,6 +517,14 @@ class GdDriver implements ImageDriverInterface
             'k'     => $bytes * 1024,
             default => $bytes,
         };
+    }
+
+    /** 只允许本地路径：php:// / http:// 等 stream wrapper 会把写操作引向远程或伪协议 */
+    private static function assertLocalPath(string $path): void
+    {
+        if (preg_match('~^[a-z][a-z0-9+.-]*://~i', $path)) {
+            throw new InvalidArgumentException("Stream wrapper paths are not supported: $path");
+        }
     }
 
     /** destroy() 后所有操作给出明确异常，而不是让 GD 抛 TypeError/返回 null 尺寸。 */
@@ -702,7 +712,8 @@ class GdDriver implements ImageDriverInterface
         $sColor  = $shadow['color'] ?? '#00000033';
         $offsetX = intval($shadow['offsetX'] ?? 4);
         $offsetY = intval($shadow['offsetY'] ?? 4);
-        $blur    = max(0, intval($shadow['blur'] ?? 8));
+        // 上限防止模板传入超大 blur 时按 (w + 2*blur)² 分配画布（可远程触发 OOM）
+        $blur    = max(0, min(100, intval($shadow['blur'] ?? 8)));
 
         $pad = $blur * 2;
         $sw = $w + $pad;

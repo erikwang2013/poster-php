@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class IconElementTest extends TestCase
 {
-    private const FONT = __DIR__ . '/../../../src/fonts/Alibaba-PuHuiTi-Regular.ttf';
+    private const FONT = __DIR__ . '/../../../src/fonts/wqy-microhei.ttc';
 
     /** 验证 icon 与 codepoint 均为空时不渲染 */
     public function testEmptyIconRendersNothing(): void

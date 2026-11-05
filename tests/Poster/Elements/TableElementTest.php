@@ -30,6 +30,17 @@ class TableElementTest extends TestCase
         (new TableElement(['headers' => ['A'], 'rows' => []]))->render($canvas);
     }
 
+    /** 超过 1000 行的数据必须拒绝，避免模板驱动无上限绘制 */
+    public function testTooManyRowsThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Table too large');
+        (new TableElement([
+            'headers' => ['A'],
+            'rows'    => array_fill(0, 1001, ['x']),
+        ]))->render($this->createMock(ImageDriverInterface::class));
+    }
+
     /** 验证 2 列 2 行：1 表头块 + 2 行斑马块 + 2 头文本 + 4 单元格文本 + 2 行底边框 */
     public function testHeaderAndZebraRowsDrawCounts(): void
     {

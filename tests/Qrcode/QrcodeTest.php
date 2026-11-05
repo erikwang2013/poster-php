@@ -87,6 +87,14 @@ class QrcodeTest extends TestCase
         $this->assertSame(25, imagesx($img));
     }
 
+    /** 超大 size/margin 必须被钳制，不能按用户输入直接分配天量画布 */
+    public function testSizeAndMarginHaveUpperBounds(): void
+    {
+        $img = (new QrcodeGenerator())->setText('x')->setSize(PHP_INT_MAX)->setMargin(PHP_INT_MAX)->render();
+        $this->assertLessThanOrEqual(2048, imagesx($img));
+        $this->assertLessThanOrEqual(2048, imagesy($img));
+    }
+
     /** 验证 margin 影响输出尺寸（29 = 21 模块 + 8 边距）。 */
     public function testMarginAffectsOutputSize(): void
     {

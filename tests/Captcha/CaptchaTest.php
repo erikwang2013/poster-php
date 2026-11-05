@@ -249,6 +249,40 @@ class CaptchaTest extends TestCase
         \Erikwang2013\Poster\PosterConfig::reset();
     }
 
+    /** 轮换 session/身份也逃不过 IP 兜底限流 */
+    public function testIpRateLimitBlocksSessionRotation(): void
+    {
+        $previous = $_SERVER['REMOTE_ADDR'] ?? null;
+        $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+        try {
+            PosterConfig::merge(['captcha' => ['rate_limit' => [
+                'max' => 100, 'window' => 60, 'ip_max' => 1, 'ip_window' => 60,
+            ]]]);
+
+            $identity = 'user-a';
+            $manager = new CaptchaManager(new GdDriver(), $this->storage, function () use (&$identity) {
+                return $identity;
+            });
+
+            $first = $manager->create('slider')->generate();
+            $this->assertTrue($manager->verify($first['key'], [
+                'type' => 'slider', 'data' => $this->getStoredSliderX($first['key']),
+            ]));
+
+            $identity = 'user-b'; // 模拟轮换 session/身份
+            $second = $manager->create('slider')->generate();
+            $this->assertFalse($manager->verify($second['key'], [
+                'type' => 'slider', 'data' => $this->getStoredSliderX($second['key']),
+            ]));
+        } finally {
+            if ($previous === null) {
+                unset($_SERVER['REMOTE_ADDR']);
+            } else {
+                $_SERVER['REMOTE_ADDR'] = $previous;
+            }
+        }
+    }
+
     /** 测试：限流身份可由构造函数注入（多实例部署用 uid 之类稳定身份，不受会话 ID 轮换影响） */
     public function testRateLimitIdentityResolverInjection(): void
     {

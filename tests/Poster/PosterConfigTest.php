@@ -38,7 +38,7 @@ class PosterConfigTest extends TestCase
         $this->assertSame(90, PosterConfig::get('poster.jpeg_quality'));
         $this->assertSame(6, PosterConfig::get('poster.png_compression'));
         $this->assertSame('auto', PosterConfig::get('image.driver'));
-        $this->assertSame('Alibaba-PuHuiTi-Regular.ttf', basename(PosterConfig::get('poster.font')));
+        $this->assertSame('wqy-microhei.ttc', basename(PosterConfig::get('poster.font')));
     }
 
     /** 验证 get() 能返回嵌套数组值（captcha.tolerance 整体） */

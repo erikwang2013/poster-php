@@ -45,6 +45,14 @@ class ImagickDriver implements ImageDriverInterface
         if (!is_file($path)) {
             throw new InvalidArgumentException("File not found: $path");
         }
+        // 只用 getimagesize 能识别的光栅图：SVG/PDF 等会走 ImageMagick delegates，攻击面大得多
+        $info = @getimagesize($path);
+        if ($info === false) {
+            throw new RuntimeException("Cannot read image: $path");
+        }
+        if ($info[0] * $info[1] > self::PIXELS_LIMIT) {
+            throw new RuntimeException("Image too large: {$info[0]}x{$info[1]} (max " . self::PIXELS_LIMIT . ' pixels)');
+        }
         try {
             $this->resource = new Imagick($path);
         } catch (\ImagickException $e) {
@@ -121,7 +129,8 @@ class ImagickDriver implements ImageDriverInterface
         $this->requireImage();
         // 未显式传 font 时用配置的默认字体（image.font）；显式传 null 可退回 Imagick 默认字体
         $fontFile   = array_key_exists('font', $options) ? $options['font'] : PosterConfig::get('image.font');
-        $size       = $options['size'] ?? 16;
+        // 字号上限：模板传入的超大值会让 FreeType 分配巨型字形位图
+        $size       = min(2000.0, max(1.0, floatval($options['size'] ?? 16)));
         $color      = $options['color'] ?? '#000000';
         $maxWidth   = $options['maxWidth'] ?? 0;
         $align      = $options['align'] ?? 'left';
@@ -379,6 +388,7 @@ class ImagickDriver implements ImageDriverInterface
     public function save(string $path, string $format = 'jpg', int $quality = 90): bool
     {
         $image = $this->requireImage();
+        self::assertLocalPath($path);
         $dir = dirname($path);
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
@@ -476,6 +486,14 @@ class ImagickDriver implements ImageDriverInterface
             throw new InvalidArgumentException(
                 "Image too large: {$width}x{$height} (max " . self::PIXELS_LIMIT . ' pixels)'
             );
+        }
+    }
+
+    /** 只允许本地路径：php:// / http:// 等 stream wrapper 会把写操作引向远程或伪协议 */
+    private static function assertLocalPath(string $path): void
+    {
+        if (preg_match('~^[a-z][a-z0-9+.-]*://~i', $path)) {
+            throw new InvalidArgumentException("Stream wrapper paths are not supported: $path");
         }
     }
 

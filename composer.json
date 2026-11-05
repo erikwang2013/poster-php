@@ -49,6 +49,9 @@
         "config-plugin": {
             "params": "src/Adapters/Yii3/config/params.php",
             "di": "src/Adapters/Yii3/config/di.php"
+        },
+        "hyperf": {
+            "config": "Erikwang2013\\Poster\\Adapters\\Hyperf\\ConfigProvider"
         }
     },
     "scripts": {

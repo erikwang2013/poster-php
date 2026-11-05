@@ -66,7 +66,7 @@ class ClickCaptcha extends AbstractCaptcha
 
         $targets = $this->placeTargets();
         $fontFile = PosterConfig::get('image.font')
-            ?? dirname(__DIR__, 2) . '/src/fonts/Alibaba-PuHuiTi-Regular.ttf';
+            ?? dirname(__DIR__, 2) . '/src/fonts/wqy-microhei.ttc';
 
         foreach ($targets as $i => $target) {
             // 色相随机 + 整体随机旋转：旧实现是恒定 #FF4444 正立绘制，按颜色分离即可精确还原坐标
@@ -240,9 +240,6 @@ class ClickCaptcha extends AbstractCaptcha
                 break;
             case 'rounded':
                 $canvas->rectangle($cx - $r, $cy - $r, $size, $size, $filled + ['radius' => $stroke * 2]);
-                break;
-            case 'bar':
-                $canvas->rectangle($cx - $r, $cy - intdiv($size, 6), $size, max(4, intdiv($size, 3)), $filled);
                 break;
             case 'cross':
                 $canvas->rectangle($cx - $r, $cy - intdiv($stroke, 2), $size, $stroke, $filled);

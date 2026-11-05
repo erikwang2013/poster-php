@@ -56,7 +56,9 @@ class FileStorage implements StorageInterface
         if ($payload === null) {
             return null;
         }
-        if (!isset($payload['expire_at'], $payload['data']) || $payload['expire_at'] < time()) {
+        if (!isset($payload['expire_at'], $payload['data'])
+            || !is_array($payload['data'])
+            || $payload['expire_at'] < time()) {
             @unlink($file);
             return null;
         }

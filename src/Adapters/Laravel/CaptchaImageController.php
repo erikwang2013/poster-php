@@ -40,10 +40,11 @@ class CaptchaImageController
     public static function headers(string $png): array
     {
         return [
-            'Content-Type'   => 'image/png',
-            'Content-Length' => (string) strlen($png),
-            'Cache-Control'  => 'no-store, no-cache, must-revalidate, max-age=0',
-            'Pragma'         => 'no-cache',
+            'Content-Type'           => 'image/png',
+            'Content-Length'         => (string) strlen($png),
+            'Cache-Control'          => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma'                 => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
         ];
     }
 }

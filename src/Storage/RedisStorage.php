@@ -51,7 +51,7 @@ class RedisStorage implements StorageInterface
             return null;
         }
         $payload = json_decode($content, true);
-        if (!is_array($payload)) {
+        if (!is_array($payload) || !isset($payload['data']) || !is_array($payload['data'])) {
             return null;
         }
         return array_merge($payload['data'], [

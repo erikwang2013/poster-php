@@ -16,8 +16,8 @@ return [
         // Default JPEG quality used by save()/output() when none is given
         'quality' => 90,
 
-        // 默认字体路径 / Default font path
-        'font' => dirname(__DIR__) . '/src/fonts/Alibaba-PuHuiTi-Regular.ttf',
+        // 默认字体路径 / Default font path（文泉驿微米黑，Apache-2.0）
+        'font' => dirname(__DIR__) . '/src/fonts/wqy-microhei.ttc',
     ],
 
     // ── Captcha Module 验证码模块 ──
@@ -40,6 +40,13 @@ return [
         'rate_limit' => [
             'max'    => 30,   // 每个窗口允许的校验次数 / verifications per window
             'window' => 60,   // 窗口秒数 / window size in seconds
+
+            // IP 兜底限流：session_id 可被轮换，单靠会话计数能被绕过。
+            // 上限比会话宽，避免同一 NAT 后的多个正常用户互相误伤；0 = 关闭。
+            // Per-IP backstop: session IDs rotate, so session-only counters are bypassable.
+            // Wider than the per-session limit to tolerate NAT; 0 = disabled.
+            'ip_max'    => 300,
+            'ip_window' => 60,
         ],
 
         // 行为轨迹校验 / Interaction trajectory checks (slider & rotate)
@@ -99,13 +106,16 @@ return [
         'cache' => [
             'pool'   => null,
             'prefix' => 'poster:captcha:',
+            // Laravel 适配器：Cache::store($name) 的 store 名，null = 默认 store
+            // Laravel adapter: Cache::store($name), null = default store
+            'store'  => null,
         ],
 
         // Laravel 适配器：验证码图片路由（返回 PNG 而非 base64，可被浏览器/CDN 缓存）
         // Captcha image route for the Laravel adapter (PNG endpoint instead of base64)
         'route' => [
             'enabled' => false,
-            'path'    => '/captcha',
+            'path'    => '/captcha/{key}',
         ],
         // ⚠ 词表请只用「单一字形逐字绘制」的文字（中文/日文/韩文/拉丁/西里尔）。
         // 阿拉伯文、印地文、孟加拉文等需要字形整形（连写/字簇重排），而 GD 的 imagettftext
@@ -152,8 +162,8 @@ return [
         'default_width'  => 750,
         'default_height' => 1334,
 
-        // 默认字体路径 / Default font path
-        'font' => dirname(__DIR__) . '/src/fonts/Alibaba-PuHuiTi-Regular.ttf',
+        // 默认字体路径 / Default font path（文泉驿微米黑，Apache-2.0）
+        'font' => dirname(__DIR__) . '/src/fonts/wqy-microhei.ttc',
 
         // save($path) 未显式指定质量时的默认值 0-100
         // Default quality for save($path) when no quality argument is passed

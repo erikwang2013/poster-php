@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class ArtisticTextElementTest extends TestCase
 {
-    private const FONT = __DIR__ . '/../../../src/fonts/Alibaba-PuHuiTi-Regular.ttf';
+    private const FONT = __DIR__ . '/../../../src/fonts/wqy-microhei.ttc';
 
     /** 验证 stroke 样式：strokeWidth=1 时画 8 次描边 + 1 次主体共 9 次 text */
     public function testStrokeStyleDrawsOutlineAndCenter(): void
@@ -20,6 +20,15 @@ class ArtisticTextElementTest extends TestCase
         $canvas = $this->createMock(ImageDriverInterface::class);
         $canvas->expects($this->exactly(9))->method('text');
         (new ArtisticTextElement(['text' => 'STROKE', 'style' => 'stroke', 'strokeWidth' => 1]))
+            ->render($canvas);
+    }
+
+    /** strokeWidth 必须有上限：模板可传入的值会放大成 (2w+1)² 次文本绘制 */
+    public function testStrokeWidthIsClamped(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->exactly(441))->method('text'); // 钳到 10：(2*10+1)²
+        (new ArtisticTextElement(['text' => 'STROKE', 'style' => 'stroke', 'strokeWidth' => 1000]))
             ->render($canvas);
     }
 

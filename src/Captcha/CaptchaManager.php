@@ -44,6 +44,10 @@ class CaptchaManager
         if (!$this->rateLimiter->allow($this->resolveIdentity())) {
             return false;
         }
+        // session_id 可以轮换，再用 IP 兜底一层；IP 上限更宽，避免误伤 NAT 后的正常用户
+        if (!$this->allowByIp()) {
+            return false;
+        }
 
         $stored = $this->storage->get($key);
         if ($stored === null) {
@@ -88,6 +92,27 @@ class CaptchaManager
         }
 
         return session_id() ?: ($_SERVER['REMOTE_ADDR'] ?? 'cli');
+    }
+
+    /** IP 兜底限流：主限流关闭时一并关闭，保持 max<=0 的逃生语义 */
+    private function allowByIp(): bool
+    {
+        if (intval(PosterConfig::get('captcha.rate_limit.max', 30)) <= 0
+            || intval(PosterConfig::get('captcha.rate_limit.window', 60)) <= 0) {
+            return true;
+        }
+
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $max = intval(PosterConfig::get('captcha.rate_limit.ip_max', 300));
+        if (!is_string($ip) || $ip === '' || $max <= 0) {
+            return true;
+        }
+
+        return $this->rateLimiter->allow(
+            'ip:' . $ip,
+            $max,
+            intval(PosterConfig::get('captcha.rate_limit.ip_window', 60))
+        );
     }
 
     private function check(string $type, array $stored, mixed $userData): bool

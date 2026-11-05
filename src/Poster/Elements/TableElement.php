@@ -7,6 +7,7 @@
 namespace Erikwang2013\Poster\Poster\Elements;
 
 use Erikwang2013\Poster\Drivers\ImageDriverInterface;
+use InvalidArgumentException;
 
 class TableElement extends AbstractElement
 {
@@ -19,7 +20,18 @@ class TableElement extends AbstractElement
         // 与历史 snake_case（headers / col_widths / header_bg …）
         $headers = $this->options['header'] ?? $this->options['headers'] ?? [];
         $rows = $this->options['rows'] ?? [];
-        if (empty($headers) || empty($rows)) return;
+        if (!is_array($headers) || !is_array($rows)) {
+            throw new InvalidArgumentException('TableElement header and rows must be arrays');
+        }
+        if ($headers === [] || $rows === []) return;
+        // 行/列上限：模板数据可远程提供，避免一次渲染绘制无上限的单元格
+        if (count($headers) > 100 || count($rows) > 1000) {
+            throw new InvalidArgumentException(sprintf(
+                'Table too large: %d columns x %d rows (max 100 x 1000)',
+                count($headers),
+                count($rows)
+            ));
+        }
 
         $x = intval($this->options['x'] ?? 0);
         $y = intval($this->options['y'] ?? 0);

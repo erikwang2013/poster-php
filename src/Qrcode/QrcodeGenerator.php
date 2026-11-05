@@ -28,6 +28,10 @@ class QrcodeGenerator
 
     private const LEVELS = ['L', 'M', 'Q', 'H'];
 
+    // 输出画布直接按 size² 分配：未钳制的模板 options 可让一次渲染耗尽内存
+    private const MAX_SIZE = 2048;
+    private const MAX_MARGIN = 100;
+
     /** Error correction level indicator bits carried inside the format information. */
     private const LEVEL_BITS = ['L' => 1, 'M' => 0, 'Q' => 3, 'H' => 2];
 
@@ -123,8 +127,8 @@ class QrcodeGenerator
 
     // --- Public API ---
     public function setText(string $text): static { $this->text = $text; return $this; }
-    public function setSize(int $size): static { $this->size = max(21, $size); return $this; }
-    public function setMargin(int $margin): static { $this->margin = max(0, $margin); return $this; }
+    public function setSize(int $size): static { $this->size = max(21, min(self::MAX_SIZE, $size)); return $this; }
+    public function setMargin(int $margin): static { $this->margin = max(0, min(self::MAX_MARGIN, $margin)); return $this; }
     public function setErrorLevel(string $level): static { $this->errorLevel = strtoupper($level); return $this; }
     public function setForeground(int $rgb): static { $this->foreground = $rgb; return $this; }
     public function setBackground(int $rgb): static { $this->background = $rgb; return $this; }

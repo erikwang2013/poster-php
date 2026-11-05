@@ -37,6 +37,10 @@ class SessionStorage implements StorageInterface
             return null;
         }
         $entry = $_SESSION[$this->prefix][$key];
+        if (!is_array($entry) || !isset($entry['expire_at'], $entry['data']) || !is_array($entry['data'])) {
+            unset($_SESSION[$this->prefix][$key]);
+            return null;
+        }
         if ($entry['expire_at'] < time()) {
             unset($_SESSION[$this->prefix][$key]);
             return null;

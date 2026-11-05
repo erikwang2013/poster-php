@@ -34,15 +34,17 @@ class RateLimiter
     /**
      * 记录一次校验尝试。
      *
+     * @param int|null $max    本窗口上限；null = captcha.rate_limit.max
+     * @param int|null $window 窗口秒数；null = captcha.rate_limit.window
      * @return bool false = 本窗口内已超限，调用方应直接判失败。
      *              不抛异常：异常会向攻击者暴露「已被限流」这一状态。
      *
-     * captcha.rate_limit.max <= 0 或 window <= 0 视为关闭限流（全量放行）。
+     * max <= 0 或 window <= 0 视为关闭限流（全量放行）。
      */
-    public function allow(string $identity): bool
+    public function allow(string $identity, ?int $max = null, ?int $window = null): bool
     {
-        $max = intval(PosterConfig::get('captcha.rate_limit.max', 30));
-        $window = intval(PosterConfig::get('captcha.rate_limit.window', 60));
+        $max ??= intval(PosterConfig::get('captcha.rate_limit.max', 30));
+        $window ??= intval(PosterConfig::get('captcha.rate_limit.window', 60));
         if ($max <= 0 || $window <= 0) {
             return true;
         }

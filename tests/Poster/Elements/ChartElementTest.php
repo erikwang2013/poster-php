@@ -39,6 +39,26 @@ class ChartElementTest extends TestCase
         (new ChartElement(['type' => 'pie', 'data' => [['value' => 0], ['value' => 0]]]))->render($canvas);
     }
 
+    /** 超过 1000 个数据点必须拒绝，避免模板驱动无上限绘制 */
+    public function testTooManyDataPointsThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Chart data too large');
+        (new ChartElement(['type' => 'bar', 'data' => array_fill(0, 1001, 1)]))
+            ->render($this->createMock(ImageDriverInterface::class));
+    }
+
+    /** 非数值 value / 非标量 label 不得触发 TypeError */
+    public function testMalformedValuesAreTreatedAsZero(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->exactly(2))->method('rectangle');
+        (new ChartElement(['type' => 'bar', 'data' => [
+            ['label' => ['not-scalar'], 'value' => 'oops'],
+            ['label' => 'ok', 'value' => 2],
+        ]]))->render($canvas);
+    }
+
     /** 验证 bar 图：2 根柱 + 2 条轴线 + 2 值标签 + 2 轴标签 */
     public function testBarChartDrawCounts(): void
     {

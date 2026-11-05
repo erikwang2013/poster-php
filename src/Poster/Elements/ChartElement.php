@@ -53,6 +53,13 @@ class ChartElement extends AbstractElement
             ));
         }
         $data  = $this->options['data'] ?? [];
+        if (!is_array($data)) {
+            $data = [];
+        }
+        // 数据点上限：模板数据可远程提供，避免一次渲染绘制无上限的点/标签
+        if (count($data) > 1000) {
+            throw new InvalidArgumentException('Chart data too large: ' . count($data) . ' points (max 1000)');
+        }
         $x     = intval($this->options['x'] ?? 0);
         $y     = intval($this->options['y'] ?? 0);
         $w     = $this->positive(intval($this->options['width'] ?? 600), 'width');
@@ -202,13 +209,17 @@ class ChartElement extends AbstractElement
         }
     }
 
-    private function value(mixed $item): int|float|string
+    private function value(mixed $item): int|float
     {
-        return is_array($item) ? ($item['value'] ?? 0) : $item;
+        $value = is_array($item) ? ($item['value'] ?? 0) : $item;
+        return is_numeric($value) ? $value + 0 : 0;
     }
 
     private function label(mixed $item): string
     {
-        return is_array($item) ? ($item['label'] ?? '') : '';
+        if (!is_array($item) || !isset($item['label']) || !is_scalar($item['label'])) {
+            return '';
+        }
+        return (string) $item['label'];
     }
 }

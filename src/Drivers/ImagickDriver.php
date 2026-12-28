@@ -129,6 +129,10 @@ class ImagickDriver implements ImageDriverInterface
         $this->requireImage();
         // 未显式传 font 时用配置的默认字体（image.font）；显式传 null 可退回 Imagick 默认字体
         $fontFile   = array_key_exists('font', $options) ? $options['font'] : PosterConfig::get('image.font');
+        // 非字符串/路径不存在的 font 回退配置默认字体（ImageMagick 未必有系统默认字体，直接 annotate 会抛异常）
+        if ($fontFile !== null && !(is_string($fontFile) && $fontFile !== '' && is_file($fontFile))) {
+            $fontFile = PosterConfig::get('image.font');
+        }
         // 字号上限：模板传入的超大值会让 FreeType 分配巨型字形位图
         $size       = min(2000.0, max(1.0, floatval($options['size'] ?? 16)));
         $color      = $options['color'] ?? '#000000';

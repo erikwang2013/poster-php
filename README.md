@@ -30,7 +30,7 @@ poster-php 是一个 PHP 图像工具包，只做两件事，并且做到够用�
 
 ```
 poster-php/
-├── src/                        # 核心代码：69 个 PHP 文件 / 约 6799 行
+├── src/                        # 核心代码：69 个 PHP 文件 / 约 6803 行
 │   ├── Captcha/                # 验证码模块：接口 + 抽象基类 + 3 种实现 + 工厂 + 管理器
 │   │                           #   + RateLimiter（限流）/ TrajectoryVerifier（轨迹校验）
 │   ├── Poster/                 # 海报模块（Elements/ElementRegistry.php 为元素单点注册表）

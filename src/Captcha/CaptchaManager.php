@@ -57,7 +57,7 @@ class CaptchaManager
         // 先自增再判定：以存储的原子自增返回值为本次尝试序号，
         // 「读计数 → 校验 → 累加」之间的并发插入不再能放大放行次数。
         // 成功时会删 key，语义与旧的「大于等于才拦」等价。
-        $maxAttempts = PosterConfig::get('captcha.max_attempts', 3);
+        $maxAttempts = intval(PosterConfig::get('captcha.max_attempts', 3));
         $attempts = $this->storage->incrementAttempts($key);
         if ($attempts <= 0) {
             // 自增不可用（键在读取后过期/被并发删除、内容损坏、存储写失败）：
@@ -121,12 +121,16 @@ class CaptchaManager
             return false;
         }
 
-        $tolerance = PosterConfig::get('captcha.tolerance', ['click' => 18, 'rotate' => 5, 'slider' => 4]);
+        $tolerance = PosterConfig::get('captcha.tolerance', []);
+        $tolerance = is_array($tolerance) ? $tolerance : [];
+        $clickTolerance  = is_numeric($tolerance['click'] ?? null) ? intval($tolerance['click']) : 18;
+        $rotateTolerance = is_numeric($tolerance['rotate'] ?? null) ? intval($tolerance['rotate']) : 5;
+        $sliderTolerance = is_numeric($tolerance['slider'] ?? null) ? intval($tolerance['slider']) : 4;
 
         return match ($type) {
-            'click'  => $this->checkClick($stored, $userData, $tolerance['click']),
-            'rotate' => $this->checkRotate($stored, $userData, $tolerance['rotate']),
-            'slider' => $this->checkSlider($stored, $userData, $tolerance['slider']),
+            'click'  => $this->checkClick($stored, $userData, $clickTolerance),
+            'rotate' => $this->checkRotate($stored, $userData, $rotateTolerance),
+            'slider' => $this->checkSlider($stored, $userData, $sliderTolerance),
             default  => false,
         };
     }

@@ -22,11 +22,16 @@ class EmojiElement extends AbstractElement
     public function render(ImageDriverInterface $canvas): void
     {
         $emoji  = $this->options['emoji'] ?? '';
+        $emoji  = is_scalar($emoji) ? (string) $emoji : '';
         $codepoint = $this->options['codepoint'] ?? null;
+        if (!is_string($codepoint) && !is_int($codepoint)) {
+            $codepoint = null;
+        }
         $x      = intval($this->options['x'] ?? 0);
         $y      = intval($this->options['y'] ?? 0);
         $size   = intval($this->options['size'] ?? 64);
         $font   = $this->options['font'] ?? null;
+        if (!is_string($font)) $font = null;
 
         // Resolve emoji character
         $char = $emoji;
@@ -37,10 +42,11 @@ class EmojiElement extends AbstractElement
 
         // Find emoji font
         $emojiFont = $font;
-        if ($emojiFont === null || !is_file($emojiFont)) {
+        if ($emojiFont === null || $emojiFont === '' || !is_file($emojiFont)) {
             $emojiFont = $this->findEmojiFont();
         }
         $color = $this->options['color'] ?? '#000000';
+        if (!is_string($color)) $color = '#000000';
         if ($emojiFont === null) {
             // Fallback: render as plain text
             $canvas->text($char, $x, $y, [
@@ -92,6 +98,9 @@ class EmojiElement extends AbstractElement
             return '';
         }
         $cp = hexdec($hex);
+        if (!is_int($cp)) {
+            return '';
+        }
         return mb_chr($cp, 'UTF-8') ?: '';
     }
 }

@@ -23,7 +23,19 @@ class PosterTemplate
 
     public static function fromConfig(array $config): self
     {
-        return new self($config['width'] ?? 750, $config['height'] ?? 1334, $config['elements'] ?? []);
+        $width = $config['width'] ?? 750;
+        $height = $config['height'] ?? 1334;
+        if (!is_numeric($width) || intval($width) <= 0) {
+            throw new \InvalidArgumentException('Template width must be a positive number, got ' . get_debug_type($width));
+        }
+        if (!is_numeric($height) || intval($height) <= 0) {
+            throw new \InvalidArgumentException('Template height must be a positive number, got ' . get_debug_type($height));
+        }
+        $elements = $config['elements'] ?? [];
+        if (!is_array($elements)) {
+            throw new \InvalidArgumentException('Template elements must be an array, got ' . get_debug_type($elements));
+        }
+        return new self(intval($width), intval($height), $elements);
     }
 
     public static function fromJson(string $json): self
@@ -75,6 +87,10 @@ class PosterTemplate
 
     public function toJson(): string
     {
-        return json_encode($this->toArray(), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        $json = json_encode($this->toArray(), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false) {
+            throw new \RuntimeException('Failed to encode template JSON: ' . json_last_error_msg());
+        }
+        return $json;
     }
 }

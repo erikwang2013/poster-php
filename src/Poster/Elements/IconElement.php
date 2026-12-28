@@ -63,18 +63,21 @@ class IconElement extends AbstractElement
     public function render(ImageDriverInterface $canvas): void
     {
         $icon = $this->options['icon'] ?? '';
+        $icon = is_scalar($icon) ? (string) $icon : '';
         $codepoint = $this->options['codepoint'] ?? null;
+        $codepoint = is_scalar($codepoint) ? (string) $codepoint : null;
         $x = intval($this->options['x'] ?? 0);
         $y = intval($this->options['y'] ?? 0);
         $size = intval($this->options['size'] ?? 32);
         $color = $this->options['color'] ?? '#333333';
+        if (!is_string($color)) $color = '#333333';
         $font = $this->options['font'] ?? null;
 
         // Resolve icon character
         $char = $this->resolveIcon($icon, $codepoint);
         if ($char === '') return;
 
-        if ($font !== null && is_file($font)) {
+        if (is_string($font) && $font !== '' && is_file($font)) {
             $canvas->text($char, $x, $y, [
                 'size'  => $size,
                 'color' => $color,
@@ -110,6 +113,10 @@ class IconElement extends AbstractElement
             return '';
         }
         $cp = hexdec($hex);
+        // 超长十六进制串会被 hexdec 转成 float，直接传给 mb_chr 会 TypeError
+        if (!is_int($cp)) {
+            return '';
+        }
         return mb_chr($cp, 'UTF-8') ?: '';
     }
 }

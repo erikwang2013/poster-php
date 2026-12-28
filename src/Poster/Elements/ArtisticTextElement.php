@@ -17,6 +17,7 @@ class ArtisticTextElement extends AbstractElement
     public function render(ImageDriverInterface $canvas): void
     {
         $text  = $this->options['text'] ?? $this->options['content'] ?? '';
+        $text  = is_scalar($text) ? (string) $text : '';
         $x     = intval($this->options['x'] ?? 0);
         $y     = intval($this->options['y'] ?? 0);
         // 与驱动同一上限：gradient 分支直接用 imagettfbbox/画布，不经过驱动字号钳制

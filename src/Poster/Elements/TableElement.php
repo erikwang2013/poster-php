@@ -66,8 +66,12 @@ class TableElement extends AbstractElement
         $rowColor = $this->options['rowColor'] ?? $this->options['row_color'] ?? '#666666';
         $borderColor = $this->options['borderColor'] ?? $this->options['border_color'] ?? '#EEEEEE';
 
+        $width = $this->options['width'] ?? 600;
+        if (!is_numeric($width) || intval($width) <= 0) {
+            throw new InvalidArgumentException('TableElement width must be a positive number');
+        }
         $colWidths = array_map('intval', array_values($colWidths));
-        $defaultColW = intval(($this->options['width'] ?? 600) / count($headers));
+        $defaultColW = intval(intval($width) / count($headers));
         if ($colWidths === []) {
             $colWidths = array_fill(0, count($headers), $defaultColW);
         } elseif (count($colWidths) < count($headers)) {

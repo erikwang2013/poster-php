@@ -82,7 +82,7 @@ class ImagickDriver implements ImageDriverInterface
     {
         $pixel = $bgColor === 'transparent'
             ? new ImagickPixel('transparent')
-            : new ImagickPixel($bgColor);
+            : self::pixel($bgColor);
         $this->requireImage()->rotateImage($pixel, -$angle);
         return $this;
     }
@@ -132,16 +132,17 @@ class ImagickDriver implements ImageDriverInterface
         // 字号上限：模板传入的超大值会让 FreeType 分配巨型字形位图
         $size       = min(2000.0, max(1.0, floatval($options['size'] ?? 16)));
         $color      = $options['color'] ?? '#000000';
-        $maxWidth   = $options['maxWidth'] ?? 0;
+        $maxWidth   = intval($options['maxWidth'] ?? 0);
         $align      = $options['align'] ?? 'left';
-        $lineHeight = $options['lineHeight'] ?? intval($size * 1.5);
-        $angle      = $options['angle'] ?? 0;
+        $lineHeight = intval($options['lineHeight'] ?? intval($size * 1.5));
+        $angle      = floatval($options['angle'] ?? 0);
+        $hasFont    = is_string($fontFile) && $fontFile !== '' && is_file($fontFile);
 
         $draw = new ImagickDraw();
         // ImagickPixel 直接支持 8 位色 #RRGGBBAA，与 GdDriver 的 allocColor() 语义一致
-        $draw->setFillColor(new ImagickPixel($color));
+        $draw->setFillColor(self::pixel($color));
         $draw->setFontSize($size);
-        if ($fontFile && is_file($fontFile)) {
+        if ($hasFont) {
             $draw->setFont($fontFile);
         }
         $draw->setTextAlignment(match ($align) {
@@ -150,7 +151,7 @@ class ImagickDriver implements ImageDriverInterface
             default  => Imagick::ALIGN_LEFT,
         });
 
-        if ($maxWidth > 0 && $fontFile) {
+        if ($maxWidth > 0 && $hasFont) {
             // 与 GdDriver 共用 TextTrait 的换行实现（token 级测量 + 宽度缓存）
             $lines = $this->wrapText($text, intval($maxWidth), function (string $token) use ($draw) {
                 $metrics = $this->resource->queryFontMetrics($draw, $token);
@@ -189,11 +190,12 @@ class ImagickDriver implements ImageDriverInterface
         // 先缩到目标尺寸再圆角/投影：radius 因此是「目标像素」，与 GdDriver 一致
         $ov->resizeImage($destW, $destH, Imagick::FILTER_LANCZOS, 1);
 
-        if (($options['radius'] ?? 0) > 0) {
-            $ov->roundCorners($options['radius'], $options['radius']);
+        $radius = intval($options['radius'] ?? 0);
+        if ($radius > 0) {
+            $ov->roundCorners($radius, $radius);
         }
 
-        if (isset($options['shadow'])) {
+        if (isset($options['shadow']) && is_array($options['shadow'])) {
             $s = $options['shadow'];
             // shadowImage 的 opacity 是 0-100；这里同时接受 0-1 分数写法（与 GdDriver 的 shadowOpacityToAlpha 一致）
             $opacity = floatval($s['opacity'] ?? 50);
@@ -201,8 +203,13 @@ class ImagickDriver implements ImageDriverInterface
                 $opacity *= 100;
             }
             $shadow = clone $ov;
-            $shadow->setImageBackgroundColor(new ImagickPixel($s['color'] ?? '#00000033'));
-            $shadow->shadowImage(max(0, min(100, $opacity)), $s['blur'] ?? 8, $s['offsetX'] ?? 4, $s['offsetY'] ?? 4);
+            $shadow->setImageBackgroundColor(self::pixel($s['color'] ?? '#00000033'));
+            $shadow->shadowImage(
+                max(0, min(100, $opacity)),
+                max(0, min(100, floatval($s['blur'] ?? 8))),
+                intval($s['offsetX'] ?? 4),
+                intval($s['offsetY'] ?? 4)
+            );
             $this->resource->compositeImage($shadow, Imagick::COMPOSITE_OVER, $x, $y);
             $shadow->clear();
         }
@@ -217,17 +224,16 @@ class ImagickDriver implements ImageDriverInterface
         $this->requireImage();
         $draw = new ImagickDraw();
         $color = $options['color'] ?? '#FFFFFF';
+        $draw->setFillColor(self::pixel($color));
 
         if (isset($options['opacity'])) {
             // opacity 夹到 [0,1]，与 GdDriver 一致
             $draw->setFillOpacity(max(0.0, min(1.0, floatval($options['opacity']))));
-        } else {
-            $draw->setFillColor(new ImagickPixel($color));
         }
 
         if (!($options['filled'] ?? true)) {
             $draw->setFillOpacity(0);
-            $draw->setStrokeColor(new ImagickPixel($color));
+            $draw->setStrokeColor(self::pixel($color));
             $draw->setStrokeWidth(intval($options['strokeWidth'] ?? 1));
         }
 
@@ -248,11 +254,11 @@ class ImagickDriver implements ImageDriverInterface
         $this->requireImage();
         $draw = new ImagickDraw();
         $color = $options['color'] ?? '#FFFFFF';
-        $draw->setFillColor(new ImagickPixel($color));
+        $draw->setFillColor(self::pixel($color));
 
         if (!($options['filled'] ?? true)) {
             $draw->setFillOpacity(0);
-            $draw->setStrokeColor(new ImagickPixel($color));
+            $draw->setStrokeColor(self::pixel($color));
             $draw->setStrokeWidth(1);
         }
 
@@ -266,7 +272,7 @@ class ImagickDriver implements ImageDriverInterface
     {
         $this->requireImage();
         $draw = new ImagickDraw();
-        $draw->setFillColor(new ImagickPixel($options['color'] ?? '#FFFFFF'));
+        $draw->setFillColor(self::pixel($options['color'] ?? '#FFFFFF'));
 
         $rx = $w / 2;
         $ry = $h / 2;
@@ -296,10 +302,10 @@ class ImagickDriver implements ImageDriverInterface
 
         $draw = new ImagickDraw();
         if ($options['filled'] ?? true) {
-            $draw->setFillColor(new ImagickPixel($options['color'] ?? '#FFFFFF'));
+            $draw->setFillColor(self::pixel($options['color'] ?? '#FFFFFF'));
         } else {
             $draw->setFillOpacity(0);
-            $draw->setStrokeColor(new ImagickPixel($options['color'] ?? '#FFFFFF'));
+            $draw->setStrokeColor(self::pixel($options['color'] ?? '#FFFFFF'));
             $draw->setStrokeWidth(1);
         }
         // 用路径绘制而非 ImagickDraw::polygon（imagick 3.8 对坐标数组两种形态都报
@@ -350,7 +356,7 @@ class ImagickDriver implements ImageDriverInterface
     {
         $this->requireImage();
         $draw = new ImagickDraw();
-        $draw->setStrokeColor(new ImagickPixel($options['color'] ?? '#000000'));
+        $draw->setStrokeColor(self::pixel($options['color'] ?? '#000000'));
         $draw->setStrokeWidth(max(1, intval($options['width'] ?? 1)));
         $draw->line($x1, $y1, $x2, $y2);
         $this->resource->drawImage($draw);
@@ -397,20 +403,22 @@ class ImagickDriver implements ImageDriverInterface
         $format = strtolower($format);
         $encoded = self::encodeParam($format, $quality, func_num_args() >= 3);
         $prev = $image->getImageFormat();
-        $image->setImageFormat($format);
-        if (in_array($format, ['jpg', 'jpeg'])) {
-            $image->setImageCompression(Imagick::COMPRESSION_JPEG);
-            $image->setImageCompressionQuality($encoded);
-        } elseif ($format === 'png') {
-            // poster.png_compression（0-9）在 Imagick 侧对应 ZIP 压缩级别
-            $image->setImageCompression(Imagick::COMPRESSION_ZIP);
-            $image->setImageCompressionQuality($encoded);
-            // 强制 RGBA 输出，理由同 output()：'png' 默认 24 位会把透明写成不透明
-            $image->setImageFormat('png32');
+        try {
+            $image->setImageFormat($format);
+            if (in_array($format, ['jpg', 'jpeg'])) {
+                $image->setImageCompression(Imagick::COMPRESSION_JPEG);
+                $image->setImageCompressionQuality($encoded);
+            } elseif ($format === 'png') {
+                // poster.png_compression（0-9）在 Imagick 侧对应 ZIP 压缩级别
+                $image->setImageCompression(Imagick::COMPRESSION_ZIP);
+                $image->setImageCompressionQuality($encoded);
+                // 强制 RGBA 输出，理由同 output()：'png' 默认 24 位会把透明写成不透明
+                $image->setImageFormat('png32');
+            }
+            return $image->writeImage($path);
+        } finally {
+            $image->setImageFormat($prev);
         }
-        $result = $image->writeImage($path);
-        $image->setImageFormat($prev);
-        return $result;
     }
 
     public function output(string $format = 'jpg', int $quality = 90): string
@@ -419,20 +427,23 @@ class ImagickDriver implements ImageDriverInterface
         $format = strtolower($format);
         $encoded = self::encodeParam($format, $quality, func_num_args() >= 2);
         $prev = $image->getImageFormat();
-        $image->setImageFormat($format);
-        if (in_array($format, ['jpg', 'jpeg'])) {
-            $image->setImageCompression(Imagick::COMPRESSION_JPEG);
-            $image->setImageCompressionQuality($encoded);
-        } elseif ($format === 'png') {
-            $image->setImageCompression(Imagick::COMPRESSION_ZIP);
-            $image->setImageCompressionQuality($encoded);
-            // 强制 RGBA 输出：'png' 默认写 24 位不带 alpha，透明区域落盘后变成不透明，
-            // 圆角/圆形头像、透明水印在 GD/浏览器侧会变成黑块（Imagick 自己读回却是透明的，
-            // 所以该问题只在跨库消费时暴露）。
-            $image->setImageFormat('png32');
+        try {
+            $image->setImageFormat($format);
+            if (in_array($format, ['jpg', 'jpeg'])) {
+                $image->setImageCompression(Imagick::COMPRESSION_JPEG);
+                $image->setImageCompressionQuality($encoded);
+            } elseif ($format === 'png') {
+                $image->setImageCompression(Imagick::COMPRESSION_ZIP);
+                $image->setImageCompressionQuality($encoded);
+                // 强制 RGBA 输出：'png' 默认写 24 位不带 alpha，透明区域落盘后变成不透明，
+                // 圆角/圆形头像、透明水印在 GD/浏览器侧会变成黑块（Imagick 自己读回却是透明的，
+                // 所以该问题只在跨库消费时暴露）。
+                $image->setImageFormat('png32');
+            }
+            $data = $image->getImageBlob();
+        } finally {
+            $image->setImageFormat($prev);
         }
-        $data = $image->getImageBlob();
-        $image->setImageFormat($prev);
         return 'data:' . self::mimeType($format) . ';base64,' . base64_encode($data);
     }
 
@@ -494,6 +505,19 @@ class ImagickDriver implements ImageDriverInterface
     {
         if (preg_match('~^[a-z][a-z0-9+.-]*://~i', $path)) {
             throw new InvalidArgumentException("Stream wrapper paths are not supported: $path");
+        }
+    }
+
+    /** 校验并构造 ImagickPixel：非法颜色统一抛 InvalidArgumentException（与 GdDriver 一致）。 */
+    private static function pixel($color): ImagickPixel
+    {
+        if (!is_string($color)) {
+            throw new InvalidArgumentException('Invalid color: expected string, got ' . get_debug_type($color));
+        }
+        try {
+            return new ImagickPixel($color);
+        } catch (\Throwable $e) {
+            throw new InvalidArgumentException("Invalid color: '$color'", 0, $e);
         }
     }
 

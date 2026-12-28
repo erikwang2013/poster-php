@@ -98,9 +98,10 @@ abstract class AbstractElement implements ElementInterface
      */
     protected function font(): ?string
     {
-        return array_key_exists('font', $this->options)
+        $font = array_key_exists('font', $this->options)
             ? $this->options['font']
             : PosterConfig::get('poster.font');
+        return is_string($font) ? $font : null;
     }
 
     /**

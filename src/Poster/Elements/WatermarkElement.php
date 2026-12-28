@@ -17,7 +17,8 @@ class WatermarkElement extends AbstractElement
     public function render(ImageDriverInterface $canvas): void
     {
         $text = $this->options['text'] ?? '';
-        if (empty($text)) return;
+        $text = is_scalar($text) ? (string) $text : '';
+        if ($text === '') return;
 
         $canvasSize = $canvas->getSize();
         if (empty($canvasSize['width']) || empty($canvasSize['height'])) return;

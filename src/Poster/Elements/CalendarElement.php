@@ -19,10 +19,11 @@ class CalendarElement extends AbstractElement
         $month    = intval($this->options['month'] ?? date('m'));
         $x        = intval($this->options['x'] ?? 0);
         $y        = intval($this->options['y'] ?? 0);
-        $cellSize = intval($this->options['cellSize'] ?? 60);
+        $cellSize = $this->positive(intval($this->options['cellSize'] ?? 60), 'cellSize');
         $startDay = intval($this->options['startDay'] ?? 0); // 0=Sun, 1=Mon
         $font     = $this->font();
         $highlights = $this->options['highlights'] ?? [];
+        if (!is_array($highlights)) $highlights = [];
 
         $headerBg   = $this->options['headerBg'] ?? '#333333';
         $headerColor = $this->options['headerColor'] ?? '#FFFFFF';
@@ -45,7 +46,9 @@ class CalendarElement extends AbstractElement
         $width = $cellSize * 7;
 
         // Month/year title
-        $title = $this->options['title'] ?? ($year . '年' . $month . '月');
+        $title = $this->options['title'] ?? null;
+        if (!is_scalar($title)) $title = $year . '年' . $month . '月';
+        else $title = (string) $title;
         $canvas->rectangle($x, $y, $width, $cellSize, ['color' => $headerBg, 'filled' => true]);
         $canvas->text($title, $x + intval($width / 2), $y + intval($cellSize * 0.65), [
             'size' => 18, 'color' => $headerColor, 'font' => $font, 'align' => 'center',
@@ -89,7 +92,8 @@ class CalendarElement extends AbstractElement
                 if ($dateStr === $today) {
                     $bg = $todayBg;
                 } elseif (isset($highlights[$dateStr])) {
-                    $bg = is_array($highlights[$dateStr]) ? ($highlights[$dateStr]['bg'] ?? $highlightBg) : $highlightBg;
+                    $customBg = is_array($highlights[$dateStr]) ? ($highlights[$dateStr]['bg'] ?? $highlightBg) : $highlightBg;
+                    $bg = is_string($customBg) ? $customBg : $highlightBg;
                 }
 
                 $canvas->rectangle($cx, $rowY, $cellSize, $cellSize, ['color' => $bg, 'filled' => true]);
@@ -108,6 +112,7 @@ class CalendarElement extends AbstractElement
                 // Highlight text
                 if (isset($highlights[$dateStr])) {
                     $ht = is_array($highlights[$dateStr]) ? ($highlights[$dateStr]['text'] ?? '') : $highlights[$dateStr];
+                    $ht = is_scalar($ht) ? (string) $ht : '';
                     if ($ht !== '') {
                         $canvas->text($ht, $cx + intval($cellSize / 2), $rowY + intval($cellSize * 0.75), [
                             'size' => intval($cellSize * 0.16), 'color' => '#666666', 'font' => $font, 'align' => 'center',

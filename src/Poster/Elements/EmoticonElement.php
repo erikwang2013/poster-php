@@ -31,11 +31,14 @@ class EmoticonElement extends AbstractElement
     public function render(ImageDriverInterface $canvas): void
     {
         $expression = $this->options['expression'] ?? '';
+        $expression = is_string($expression) ? $expression : '';
         $text  = $this->options['text'] ?? '';
+        $text  = is_scalar($text) ? (string) $text : '';
         $x     = intval($this->options['x'] ?? 0);
         $y     = intval($this->options['y'] ?? 0);
         $size  = intval($this->options['size'] ?? 24);
         $color = $this->options['color'] ?? '#333333';
+        if (!is_string($color)) $color = '#333333';
         $font  = $this->options['font'] ?? null;
 
         // Resolve content
@@ -49,7 +52,7 @@ class EmoticonElement extends AbstractElement
             'size'  => $size,
             'color' => $color,
         ];
-        if ($font !== null && is_file($font)) {
+        if (is_string($font) && $font !== '' && is_file($font)) {
             $opts['font'] = $font;
         }
 

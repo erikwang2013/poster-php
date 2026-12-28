@@ -36,10 +36,10 @@ class QrcodeElement extends AbstractElement
 
         if (!empty($this->options['logo']) && is_file($this->options['logo'])) {
             $logo = DriverFactory::create()->load($this->options['logo']);
-            $logoSize = intval($size * 0.22);
+            $logoSize = max(1, intval($qrSize['width'] * 0.22));
             $logo->resize($logoSize, $logoSize);
-            $logoX = intval(($size - $logoSize) / 2);
-            $logoY = intval(($size - $logoSize) / 2);
+            $logoX = intdiv($qrSize['width'] - $logoSize, 2);
+            $logoY = intdiv($qrSize['height'] - $logoSize, 2);
             $qrDriver->image($logo, $logoX, $logoY);
             $logo->destroy();
         }
@@ -49,7 +49,7 @@ class QrcodeElement extends AbstractElement
 
         if (!empty($this->options['label'])) {
             // 居中：x 取码左边缘 + 半个码宽（align=center 让文本以此为中心）
-            $canvas->text($this->options['label'], $x + intdiv($size, 2), $y + $qrSize['height'] + 20, [
+            $canvas->text($this->options['label'], $x + intdiv($qrSize['width'], 2), $y + $qrSize['height'] + 20, [
                 'size'  => intval($this->options['label_size'] ?? 14),
                 'color' => $this->options['label_color'] ?? '#999999',
                 'font'  => $this->font(),

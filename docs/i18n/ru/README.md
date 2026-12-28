@@ -28,7 +28,7 @@ poster-php — это набор инструментов для работы с
 
 ```
 poster-php/
-├── src/                        # Ядро: 70 PHP-файлов / около 6355 строк
+├── src/                        # Ядро: 69 PHP-файлов / около 6689 строк
 │   ├── Captcha/                # Модуль капчи: интерфейс + абстрактный базовый класс + 3 реализации + фабрика + менеджер
 │   │                           #   + RateLimiter (лимиты) / TrajectoryVerifier (проверка траектории)
 │   ├── Poster/                 # Модуль постеров (Elements/ElementRegistry.php — единый реестр элементов)
@@ -49,7 +49,7 @@ poster-php/
 │   └── pet.png                 # Растр из pet.svg: используется в addPet() и как заглушка
 ├── helpers.php                 # Глобальные функции: captcha_create / captcha_verify / poster_create
 ├── native.php                  # Нативная точка входа PHP: Composer не нужен, достаточно require
-├── tests/                      # Тесты PHPUnit, 53 файла, структура повторяет src/
+├── tests/                      # Тесты PHPUnit, 57 файлов, структура повторяет src/
 ├── examples/                   # Примеры, готовые к запуску
 ├── docs/                       # Документация по архитектуре, схемы дизайна и жизненного цикла (SVG), QR-коды для донатов
 └── composer.json               # PSR-4: Erikwang2013\Poster\ → src/

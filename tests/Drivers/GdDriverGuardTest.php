@@ -258,6 +258,37 @@ class GdDriverGuardTest extends TestCase
         unlink($high);
     }
 
+    /** output() 显式 quality 必须生效：旧实现 func_num_args() >= 3 永不成立，显式参数被配置默认覆盖 */
+    public function testOutputExplicitQualityIsHonored(): void
+    {
+        PosterConfig::merge(['image' => ['quality' => 10], 'poster' => ['png_compression' => 9]]);
+        $driver = $this->noisy(200);
+        $this->assertGreaterThan(
+            strlen($driver->output('jpg', 10)),
+            strlen($driver->output('jpg', 95)),
+            'output 显式 jpg 质量未生效'
+        );
+        $this->assertGreaterThan(
+            strlen($driver->output('png', 0)),
+            strlen($driver->output('png', 100)),
+            'output 显式 png 质量未生效'
+        );
+    }
+
+    /** output() 未显式传 quality 时按配置取默认：PNG 读 poster.png_compression，其余读 image.quality */
+    public function testOutputDefaultQualityComesFromConfig(): void
+    {
+        $driver = $this->noisy(200);
+        PosterConfig::merge(['image' => ['quality' => 10], 'poster' => ['png_compression' => 0]]);
+        $lowJpg = $driver->output('jpg');
+        $lowPng = $driver->output('png');
+        PosterConfig::merge(['image' => ['quality' => 95], 'poster' => ['png_compression' => 9]]);
+        $highJpg = $driver->output('jpg');
+        $highPng = $driver->output('png');
+        $this->assertGreaterThan(strlen($lowJpg), strlen($highJpg), 'image.quality 未生效');
+        $this->assertGreaterThan(strlen($highPng), strlen($lowPng), 'poster.png_compression 未生效');
+    }
+
     /** 生成噪声图（PNG 压缩级别差异才明显）。 */
     private function noisy(int $size): GdDriver
     {

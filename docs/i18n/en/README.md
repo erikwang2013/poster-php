@@ -28,7 +28,7 @@ poster-php is a PHP image toolkit that does two things, and does them well:
 
 ```
 poster-php/
-├── src/                        # core: 70 PHP files / ~6355 lines
+├── src/                        # core: 69 PHP files / ~6689 lines
 │   ├── Captcha/                # captcha module: interface + abstract base + 3 impls + factory + manager
 │   ├── Poster/                 # poster module
 │   │   ├── PosterBuilder.php   # fluent builder, 14 addXxx() methods
@@ -48,7 +48,7 @@ poster-php/
 │   └── pet.png                 # rasterized from pet.svg: used by addPet() and the placeholder
 ├── helpers.php                 # global functions: captcha_create / captcha_verify / poster_create
 ├── native.php                  # native PHP entry: require it, no Composer needed
-├── tests/                      # PHPUnit tests, 41 files mirroring the src/ layout
+├── tests/                      # PHPUnit tests, 57 files mirroring the src/ layout
 ├── examples/                   # runnable example scripts
 ├── docs/                       # architecture docs, design & lifecycle diagrams (SVG)
 └── composer.json               # PSR-4: Erikwang2013\Poster\ → src/

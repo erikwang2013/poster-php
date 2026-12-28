@@ -28,7 +28,7 @@ poster-php는 PHP 이미지 툴킷으로, 두 가지만 하고 그것을 충분�
 
 ```
 poster-php/
-├── src/                        # 코어 코드: PHP 파일 70개 / 약 6355줄
+├── src/                        # 코어 코드: PHP 파일 69개 / 약 6689줄
 │   ├── Captcha/                # 캡차 모듈: 인터페이스 + 추상 기반 클래스 + 구현 3종 + 팩토리 + 매니저
 │   │                           #   + RateLimiter(레이트 리밋) / TrajectoryVerifier(궤적 검증)
 │   ├── Poster/                 # 포스터 모듈 (Elements/ElementRegistry.php가 요소 단일 등록 지점)
@@ -49,7 +49,7 @@ poster-php/
 │   └── pet.png                 # pet.svg를 래스터화: addPet()과 누락 이미지 플레이스홀더에 사용
 ├── helpers.php                 # 전역 함수: captcha_create / captcha_verify / poster_create
 ├── native.php                  # 네이티브 PHP 진입점: Composer 없이 require만 하면 사용
-├── tests/                      # PHPUnit 테스트 53개 파일, 디렉터리 구조는 src/와 동일
+├── tests/                      # PHPUnit 테스트 57개 파일, 디렉터리 구조는 src/와 동일
 ├── examples/                   # 바로 실행 가능한 예제 스크립트
 ├── docs/                       # 아키텍처 문서, 설계·라이프사이클 도표(SVG), 후원 QR
 └── composer.json               # PSR-4: Erikwang2013\Poster\ → src/

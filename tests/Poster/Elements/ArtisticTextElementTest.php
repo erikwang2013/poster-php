@@ -6,6 +6,7 @@
 
 namespace Erikwang2013\Poster\Tests\Poster\Elements;
 
+use Erikwang2013\Poster\Drivers\GdDriver;
 use Erikwang2013\Poster\Drivers\ImageDriverInterface;
 use Erikwang2013\Poster\Poster\Elements\ArtisticTextElement;
 use PHPUnit\Framework\TestCase;
@@ -77,6 +78,80 @@ class ArtisticTextElementTest extends TestCase
             'text' => 'GRAD', 'style' => 'gradient', 'font' => self::FONT,
             'color' => '#FF0000', 'color2' => '#0000FF',
         ]))->render($canvas);
+    }
+
+    /** 验证 gradient 支持无 # / 3 位短色，且与完整 #RRGGBB 渲染结果逐字节一致 */
+    public function testGradientAcceptsShortHexColors(): void
+    {
+        if (!is_file(self::FONT)) {
+            $this->markTestSkipped('缺少测试字体文件');
+        }
+        $render = function (string $c1, string $c2): string {
+            $canvas = (new GdDriver())->create(200, 100);
+            (new ArtisticTextElement([
+                'text' => 'GRAD', 'style' => 'gradient', 'font' => self::FONT,
+                'color' => $c1, 'color2' => $c2, 'x' => 10, 'y' => 60, 'size' => 30,
+            ]))->render($canvas);
+            $png = $canvas->output('png');
+            $canvas->destroy();
+            return $png;
+        };
+        $this->assertSame($render('#FF0000', '#0000FF'), $render('f00', '00f'));
+    }
+
+    /** 验证 gradient 非法颜色抛 InvalidArgumentException（旧实现 hexdec(substr()) 静默算错色） */
+    public function testGradientRejectsInvalidColor(): void
+    {
+        if (!is_file(self::FONT)) {
+            $this->markTestSkipped('缺少测试字体文件');
+        }
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid color');
+        (new ArtisticTextElement([
+            'text' => 'GRAD', 'style' => 'gradient', 'font' => self::FONT,
+            'color' => '#12345', 'color2' => '#0000FF',
+        ]))->render($this->createMock(ImageDriverInterface::class));
+    }
+
+    /** 验证 gradient 遮罩超限直接拒绝（旧实现 imagecreatetruecolor 无上限可打爆内存） */
+    public function testGradientMaskOverLimitThrows(): void
+    {
+        if (!is_file(self::FONT)) {
+            $this->markTestSkipped('缺少测试字体文件');
+        }
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Gradient text mask too large');
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->never())->method('image');
+        (new ArtisticTextElement([
+            'text' => str_repeat('W', 5), 'style' => 'gradient', 'font' => self::FONT,
+            'size' => 1000, 'color' => '#FF0000', 'color2' => '#0000FF',
+        ]))->render($canvas);
+    }
+
+    /** 验证 neon 光晕支持短色与 8 位颜色，输出合法 8 位十六进制（6 位 RGB + 2 位 alpha） */
+    public function testNeonGlowColorAcceptsShortAndAlphaHex(): void
+    {
+        foreach (['f00', '#00FF0080'] as $glow) {
+            $colors = [];
+            $canvas = $this->createMock(ImageDriverInterface::class);
+            $canvas->expects($this->exactly(4))->method('text')->willReturnCallback(
+                function (...$args) use (&$colors, $canvas) {
+                    $colors[] = $args[3]['color'];
+                    return $canvas;
+                }
+            );
+            (new ArtisticTextElement([
+                'text' => 'X', 'style' => 'neon', 'glowColor' => $glow,
+            ]))->render($canvas);
+            $this->assertCount(4, $colors);
+            $prefix = $glow === 'f00' ? '#FF0000' : '#00FF00';
+            foreach (array_slice($colors, 0, 3) as $color) {
+                $this->assertMatchesRegularExpression('/^#[0-9A-Fa-f]{8}$/', $color, $glow);
+                $this->assertStringStartsWith($prefix, $color, $glow);
+            }
+            $this->assertSame('#FFFFFF', $colors[3]);
+        }
     }
 
     /** 验证未知样式走默认分支只画一次 text */

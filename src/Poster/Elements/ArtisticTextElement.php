@@ -8,6 +8,7 @@ namespace Erikwang2013\Poster\Poster\Elements;
 
 use Erikwang2013\Poster\Drivers\GdDriver;
 use Erikwang2013\Poster\Drivers\ImageDriverInterface;
+use InvalidArgumentException;
 
 class ArtisticTextElement extends AbstractElement
 {
@@ -66,8 +67,8 @@ class ArtisticTextElement extends AbstractElement
             case 'gradient':
                 // True vertical gradient via per-pixel coloring on a temp mask
                 $color2 = $this->options['color2'] ?? '#FF6B6B';
-                $r1 = hexdec(substr($color, 1, 2)); $g1 = hexdec(substr($color, 3, 2)); $b1 = hexdec(substr($color, 5, 2));
-                $r2 = hexdec(substr($color2, 1, 2)); $g2 = hexdec(substr($color2, 3, 2)); $b2 = hexdec(substr($color2, 5, 2));
+                [$r1, $g1, $b1] = GdDriver::hexToRgb($color);
+                [$r2, $g2, $b2] = GdDriver::hexToRgb($color2);
 
                 if ($font === null || !is_file($font)) {
                     $canvas->text($text, $x, $y, $baseOpts + ['size' => $size, 'color' => $color]);
@@ -80,13 +81,20 @@ class ArtisticTextElement extends AbstractElement
                     break;
                 }
 
-                $tw = $bbox[2] - $bbox[0] + 8;
-                $th = abs($bbox[7] - $bbox[1]) + 8;
+                $tw = intval($bbox[2] - $bbox[0] + 8);
+                $th = intval(abs($bbox[7] - $bbox[1]) + 8);
+                // shortcut: 掩膜上限 4M 像素且不超过驱动预算的 1/4，若确有超大渐变标题需求再调高
+                $maxMaskPixels = min(4000000, intdiv(GdDriver::maxPixels(), 4));
+                if ($tw <= 0 || $th <= 0 || $tw * $th > $maxMaskPixels) {
+                    throw new InvalidArgumentException(
+                        "Gradient text mask too large: {$tw}x{$th} (max {$maxMaskPixels} pixels)"
+                    );
+                }
                 $ox = -$bbox[0] + 4;
                 $oy = abs($bbox[7]) + 4;
 
                 // Render white text mask on transparent bg
-                $mask = imagecreatetruecolor(intval($tw), intval($th));
+                $mask = imagecreatetruecolor($tw, $th);
                 imagesavealpha($mask, true);
                 $tbg = imagecolorallocatealpha($mask, 0, 0, 0, 127);
                 imagefill($mask, 0, 0, $tbg);
@@ -95,7 +103,7 @@ class ArtisticTextElement extends AbstractElement
 
                 // Color each pixel by Y-position gradient
                 for ($py = 0; $py < $th; $py++) {
-                    $ratio = $py / max(1, intval($th) - 1);
+                    $ratio = $py / max(1, $th - 1);
                     $cr = intval($r1 + ($r2 - $r1) * $ratio);
                     $cg = intval($g1 + ($g2 - $g1) * $ratio);
                     $cb = intval($b1 + ($b2 - $b1) * $ratio);
@@ -119,10 +127,12 @@ class ArtisticTextElement extends AbstractElement
             case 'neon':
                 // Neon glow effect (multiple blurred layers)
                 $glowColor = $this->options['glowColor'] ?? $color;
+                [$gr, $gg, $gb] = GdDriver::hexToRgb($glowColor);
+                $glowRgb = sprintf('#%02X%02X%02X', $gr, $gg, $gb);
                 for ($i = 3; $i >= 1; $i--) {
                     $alpha = dechex(20 * $i);
                     $canvas->text($text, $x, $y, $baseOpts + [
-                        'size' => $size + $i * 2, 'color' => $glowColor . $alpha,
+                        'size' => $size + $i * 2, 'color' => $glowRgb . $alpha,
                     ]);
                 }
                 $canvas->text($text, $x, $y, $baseOpts + ['size' => $size, 'color' => '#FFFFFF']);

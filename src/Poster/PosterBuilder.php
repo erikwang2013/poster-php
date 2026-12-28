@@ -7,6 +7,7 @@
 namespace Erikwang2013\Poster\Poster;
 
 use Erikwang2013\Poster\Drivers\DriverFactory;
+use Erikwang2013\Poster\Drivers\GdDriver;
 use Erikwang2013\Poster\Drivers\ImageDriverInterface;
 use Erikwang2013\Poster\PosterConfig;
 use Erikwang2013\Poster\Poster\Elements\{
@@ -44,7 +45,7 @@ class PosterBuilder
 
     public function background(string $colorOrPath): static
     {
-        if (preg_match('/^#?[0-9a-fA-F]{3,8}$/', $colorOrPath)) {
+        if (preg_match('/^#?(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $colorOrPath)) {
             $this->pendingBgColor = $colorOrPath;
         } elseif (is_file($colorOrPath)) {
             $this->pendingBgImage = $colorOrPath;
@@ -121,7 +122,7 @@ class PosterBuilder
 
     /**
      * 保存到文件：格式按扩展名推断（jpg/jpeg/png/webp/gif，未知扩展名回落 jpg）。
-     * $quality 为 null 时 JPEG 读配置 poster.jpeg_quality（PNG 压缩级别由驱动读 poster.png_compression）。
+     * $quality 为 null 时 PNG 交给驱动读 poster.png_compression，其余读 poster.jpeg_quality。
      */
     public function save(string $path, ?int $quality = null): bool
     {
@@ -130,12 +131,27 @@ class PosterBuilder
         if (!in_array($format, self::SAVE_FORMATS, true)) {
             $format = 'jpg';
         }
-        if ($quality === null) {
+        if ($quality === null && $format !== 'png') {
             $quality = (int) PosterConfig::get('poster.jpeg_quality', 90);
         }
-        return $this->canvas->save($path, $format, $quality);
+        return $quality === null
+            ? $this->canvas->save($path, $format)
+            : $this->canvas->save($path, $format, $quality);
     }
-    public function output(string $format = 'jpg', int $quality = 90): string { $this->render(); return $this->canvas->output($format, $quality); }
+    /**
+     * 输出 data URL：$quality 为 null 时 PNG 交给驱动读 poster.png_compression，其余读 poster.jpeg_quality。
+     */
+    public function output(string $format = 'jpg', ?int $quality = null): string
+    {
+        $this->render();
+        $format = strtolower($format);
+        if ($quality === null && $format !== 'png') {
+            $quality = (int) PosterConfig::get('poster.jpeg_quality', 90);
+        }
+        return $quality === null
+            ? $this->canvas->output($format)
+            : $this->canvas->output($format, $quality);
+    }
 
     private function render(): void
     {
@@ -157,8 +173,8 @@ class PosterBuilder
         if ($this->pendingGradient !== null) {
             $this->canvas->create($this->width, $this->height);
             [$c1, $c2, $dir] = $this->pendingGradient;
-            $r1 = hexdec(substr($c1, 1, 2)); $g1 = hexdec(substr($c1, 3, 2)); $b1 = hexdec(substr($c1, 5, 2));
-            $r2 = hexdec(substr($c2, 1, 2)); $g2 = hexdec(substr($c2, 3, 2)); $b2 = hexdec(substr($c2, 5, 2));
+            [$r1, $g1, $b1] = GdDriver::hexToRgb($c1);
+            [$r2, $g2, $b2] = GdDriver::hexToRgb($c2);
             $steps = $dir === 'vertical' ? $this->height : $this->width;
             $band = 8;
             for ($i = 0; $i < $steps; $i += $band) {

@@ -417,7 +417,7 @@ class ImagickDriver implements ImageDriverInterface
     {
         $image = $this->requireImage();
         $format = strtolower($format);
-        $encoded = self::encodeParam($format, $quality, func_num_args() >= 3);
+        $encoded = self::encodeParam($format, $quality, func_num_args() >= 2);
         $prev = $image->getImageFormat();
         $image->setImageFormat($format);
         if (in_array($format, ['jpg', 'jpeg'])) {

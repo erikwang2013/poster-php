@@ -48,6 +48,14 @@ class PosterConfigTest extends TestCase
         $this->assertSame(3, PosterConfig::get('captcha.max_attempts'));
     }
 
+    /** 测试 merge() 用空数组覆盖列表配置时清空而不是保留旧列表（旧 deepMerge 判定 [] 非列表） */
+    public function testMergeEmptyListReplacesExistingList(): void
+    {
+        PosterConfig::merge(['captcha' => ['click_words' => ['子', '丑']]]);
+        PosterConfig::merge(['captcha' => ['click_words' => []]]);
+        $this->assertSame([], PosterConfig::get('captcha.click_words'));
+    }
+
     /** 测试 reset() 清空缓存后 get() 重新读取默认配置 */
     public function testResetReloadsConfig(): void
     {

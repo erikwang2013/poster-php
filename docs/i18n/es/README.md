@@ -28,7 +28,7 @@ poster-php es una librería de imágenes en PHP que hace exactamente dos cosas, 
 
 ```
 poster-php/
-├── src/                        # Código principal: 69 archivos PHP / unas 6803 líneas
+├── src/                        # Código principal: 69 archivos PHP / unas 6806 líneas
 │   ├── Captcha/                # Módulo captcha: interfaz + clase base abstracta + 3 implementaciones + fábrica + gestor
 │   │                           #   + RateLimiter (límite de peticiones) / TrajectoryVerifier (verificación de trayectoria)
 │   ├── Poster/                 # Módulo póster (Elements/ElementRegistry.php es el registro único de elementos)

@@ -28,7 +28,7 @@ poster-php ist ein PHP-Bild-Toolkit, das genau zwei Dinge tut — und zwar gut g
 
 ```
 poster-php/
-├── src/                        # Kerncode: 69 PHP-Dateien / ca. 6799 Zeilen
+├── src/                        # Kerncode: 69 PHP-Dateien / ca. 6803 Zeilen
 │   ├── Captcha/                # Captcha-Modul: Interface + abstrakte Basisklasse + 3 Implementierungen + Factory + Manager
 │   │                           #   + RateLimiter (Limitierung) / TrajectoryVerifier (Trajektorien-Prüfung)
 │   ├── Poster/                 # Poster-Modul (Elements/ElementRegistry.php als zentrale Element-Registry)

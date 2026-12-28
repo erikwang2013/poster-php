@@ -28,7 +28,7 @@ poster-php é um kit de ferramentas de imagem em PHP que faz apenas duas coisas 
 
 ```
 poster-php/
-├── src/                        # Código principal: 69 arquivos PHP / ~6799 linhas
+├── src/                        # Código principal: 69 arquivos PHP / ~6803 linhas
 │   ├── Captcha/                # Módulo captcha: interface + classe base abstrata + 3 implementações + factory + manager
 │   │                           #   + RateLimiter (limite de taxa) / TrajectoryVerifier (trajetória)
 │   ├── Poster/                 # Módulo pôster (Elements/ElementRegistry.php é o registro único de elementos)

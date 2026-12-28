@@ -28,7 +28,7 @@ poster-php est une boîte à outils d'images PHP qui fait deux choses, et les fa
 
 ```
 poster-php/
-├── src/                        # code cœur : 69 fichiers PHP / env. 6799 lignes
+├── src/                        # code cœur : 69 fichiers PHP / env. 6803 lignes
 │   ├── Captcha/                # module captcha : interface + classe abstraite + 3 implémentations + factory + manager
 │   │                           #   + RateLimiter (limitation de débit) / TrajectoryVerifier (contrôle de trajectoire)
 │   ├── Poster/                 # module affiche (Elements/ElementRegistry.php = registre unique des éléments)

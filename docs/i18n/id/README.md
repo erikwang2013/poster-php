@@ -28,7 +28,7 @@ poster-php adalah toolkit gambar PHP yang hanya mengerjakan dua hal, dan mengerj
 
 ```
 poster-php/
-├── src/                        # kode inti: 70 file PHP / sekitar 6355 baris
+├── src/                        # kode inti: 69 file PHP / sekitar 6689 baris
 │   ├── Captcha/                # modul captcha: antarmuka + kelas abstrak + 3 implementasi + factory + manager
 │   │                           #   + RateLimiter (pembatasan) / TrajectoryVerifier (verifikasi jejak)
 │   ├── Poster/                 # modul poster (Elements/ElementRegistry.php sebagai registri elemen terpusat)
@@ -49,7 +49,7 @@ poster-php/
 │   └── pet.png                 # hasil raster pet.svg: dipakai addPet() dan placeholder
 ├── helpers.php                 # fungsi global: captcha_create / captcha_verify / poster_create
 ├── native.php                  # entri PHP native — cukup require, tanpa Composer
-├── tests/                      # tes PHPUnit, 53 file, struktur direktori mencerminkan src/
+├── tests/                      # tes PHPUnit, 57 file, struktur direktori mencerminkan src/
 ├── examples/                   # skrip contoh yang bisa langsung dijalankan
 ├── docs/                       # dokumen arsitektur, diagram desain & siklus hidup (SVG), kode donasi
 └── composer.json               # PSR-4: Erikwang2013\Poster\ → src/

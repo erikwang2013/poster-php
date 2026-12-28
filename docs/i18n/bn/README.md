@@ -28,7 +28,7 @@ poster-php একটি PHP ইমেজ টুলকিট — মাত্র 
 
 ```
 poster-php/
-├── src/                        # কোর কোড: 70টি PHP ফাইল / প্রায় 6355 লাইন
+├── src/                        # কোর কোড: 69টি PHP ফাইল / প্রায় 6689 লাইন
 │   ├── Captcha/                # ক্যাপচা মডিউল: ইন্টারফেস + অ্যাবস্ট্রাক্ট বেস + 3টি বাস্তবায়ন + ফ্যাক্টরি + ম্যানেজার
 │   │                           #   + RateLimiter (রেট লিমিট) / TrajectoryVerifier (ট্রাজেক্টরি যাচাই)
 │   ├── Poster/                 # পোস্টার মডিউল (Elements/ElementRegistry.php এলিমেন্ট রেজিস্ট্রির একক জায়গা)
@@ -49,7 +49,7 @@ poster-php/
 │   └── pet.png                 # pet.svg থেকে রাস্টারাইজড: addPet() ও প্লেসহোল্ডারে ব্যবহৃত
 ├── helpers.php                 # গ্লোবাল ফাংশন: captcha_create / captcha_verify / poster_create
 ├── native.php                  # নেটিভ PHP এন্ট্রি — শুধু require, Composer লাগবে না
-├── tests/                      # PHPUnit টেস্ট, 53টি ফাইল, কাঠামো src/-এর অনুরূপ
+├── tests/                      # PHPUnit টেস্ট, 57টি ফাইল, কাঠামো src/-এর অনুরূপ
 ├── examples/                   # সরাসরি চালানো যায় এমন উদাহরণ স্ক্রিপ্ট
 ├── docs/                       # আর্কিটেকচার ডক, ডিজাইন ও লাইফসাইকেল ডায়াগ্রাম (SVG), ডোনেশন QR
 └── composer.json               # PSR-4: Erikwang2013\Poster\ → src/

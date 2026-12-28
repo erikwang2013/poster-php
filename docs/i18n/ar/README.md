@@ -28,7 +28,7 @@ poster-php مجموعة أدوات PHP للصور تفعل شيئين فقط، �
 
 ```
 poster-php/
-├── src/                        # الكود الأساسي: 70 ملف PHP / نحو 6355 سطرًا
+├── src/                        # الكود الأساسي: 69 ملف PHP / نحو 6689 سطرًا
 │   ├── Captcha/                # وحدة التحقق: واجهة + صنف أساسي مجرّد + 3 تطبيقات + مصنع + مدير
 │   │                           #   + RateLimiter (تحديد المعدل) / TrajectoryVerifier (التحقق من المسار)
 │   ├── Poster/                 # وحدة الملصق (Elements/ElementRegistry.php سجل التسجيل الموحّد للعناصر)
@@ -49,7 +49,7 @@ poster-php/
 │   └── pet.png                 # مُشتق من pet.svg: يُستخدم في addPet() وكصورة بديلة
 ├── helpers.php                 # دوال عامة: captcha_create / captcha_verify / poster_create
 ├── native.php                  # مدخل PHP الأصلي — يكفي require بدون Composer
-├── tests/                      # اختبارات PHPUnit، 53 ملفًا، وبنية الأدلة تحاكي src/
+├── tests/                      # اختبارات PHPUnit، 57 ملفًا، وبنية الأدلة تحاكي src/
 ├── examples/                   # أمثلة قابلة للتشغيل مباشرة
 ├── docs/                       # وثيقة المعمارية ومخططات التصميم ودورة الحياة (SVG) ورموز التبرع
 └── composer.json               # PSR-4: Erikwang2013\Poster\ ← src/

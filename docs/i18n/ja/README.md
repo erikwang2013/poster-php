@@ -28,7 +28,7 @@ poster-php は PHP の画像ツールキットです。やることは 2 つだ�
 
 ```
 poster-php/
-├── src/                        # コアコード：70 個の PHP ファイル / 約 6355 行
+├── src/                        # コアコード：69 個の PHP ファイル / 約 6689 行
 │   ├── Captcha/                # CAPTCHA モジュール：インターフェース + 抽象基底クラス + 3 実装 + ファクトリ + マネージャ
 │   │                           #   + RateLimiter（レート制限）/ TrajectoryVerifier（軌跡検証）
 │   ├── Poster/                 # ポスターモジュール（Elements/ElementRegistry.php が要素の単一登録先）
@@ -49,7 +49,7 @@ poster-php/
 │   └── pet.png                 # pet.svg をラスタライズ：addPet() と画像欠損プレースホルダーで使用
 ├── helpers.php                 # グローバル関数：captcha_create / captcha_verify / poster_create
 ├── native.php                  # ネイティブ PHP の入口：Composer 不要、require するだけ
-├── tests/                      # PHPUnit テスト、53 ファイル、ディレクトリ構成は src/ とミラー
+├── tests/                      # PHPUnit テスト、57 ファイル、ディレクトリ構成は src/ とミラー
 ├── examples/                   # そのまま実行できるサンプルスクリプト
 ├── docs/                       # アーキテクチャ文書、設計・ライフサイクル図（SVG）、支援 QR コード
 └── composer.json               # PSR-4：Erikwang2013\Poster\ → src/

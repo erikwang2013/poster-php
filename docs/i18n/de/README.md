@@ -28,7 +28,7 @@ poster-php ist ein PHP-Bild-Toolkit, das genau zwei Dinge tut — und zwar gut g
 
 ```
 poster-php/
-├── src/                        # Kerncode: 70 PHP-Dateien / ca. 6355 Zeilen
+├── src/                        # Kerncode: 69 PHP-Dateien / ca. 6689 Zeilen
 │   ├── Captcha/                # Captcha-Modul: Interface + abstrakte Basisklasse + 3 Implementierungen + Factory + Manager
 │   │                           #   + RateLimiter (Limitierung) / TrajectoryVerifier (Trajektorien-Prüfung)
 │   ├── Poster/                 # Poster-Modul (Elements/ElementRegistry.php als zentrale Element-Registry)
@@ -49,7 +49,7 @@ poster-php/
 │   └── pet.png                 # aus pet.svg gerastert: für addPet() und als Platzhalter
 ├── helpers.php                 # globale Funktionen: captcha_create / captcha_verify / poster_create
 ├── native.php                  # nativer PHP-Einstieg: nur require, kein Composer nötig
-├── tests/                      # PHPUnit-Tests, 53 Dateien, Verzeichnisse wie in src/
+├── tests/                      # PHPUnit-Tests, 57 Dateien, Verzeichnisse wie in src/
 ├── examples/                   # direkt ausführbare Beispielskripte
 ├── docs/                       # Architekturdokument, Design- und Lebenszyklus-Diagramme (SVG), Spenden-QR-Codes
 └── composer.json               # PSR-4: Erikwang2013\Poster\ → src/

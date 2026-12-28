@@ -30,7 +30,7 @@ poster-php 是一个 PHP 图像工具包，只做两件事，并且做到够用�
 
 ```
 poster-php/
-├── src/                        # 核心代码：70 个 PHP 文件 / 约 6355 行
+├── src/                        # 核心代码：69 个 PHP 文件 / 约 6689 行
 │   ├── Captcha/                # 验证码模块：接口 + 抽象基类 + 3 种实现 + 工厂 + 管理器
 │   │                           #   + RateLimiter（限流）/ TrajectoryVerifier（轨迹校验）
 │   ├── Poster/                 # 海报模块（Elements/ElementRegistry.php 为元素单点注册表）
@@ -51,7 +51,7 @@ poster-php/
 │   └── pet.png                 # 由 pet.svg 栅格化：addPet() 与缺图占位图使用
 ├── helpers.php                 # 全局函数：captcha_create / captcha_verify / poster_create
 ├── native.php                  # 原生 PHP 入口：无需 Composer，require 即用
-├── tests/                      # PHPUnit 测试，53 个文件，目录结构与 src/ 镜像
+├── tests/                      # PHPUnit 测试，57 个文件，目录结构与 src/ 镜像
 ├── examples/                   # 可直接运行的示例脚本
 ├── docs/                       # 架构文档、设计与生命周期图（SVG）、收款码
 └── composer.json               # PSR-4：Erikwang2013\Poster\ → src/

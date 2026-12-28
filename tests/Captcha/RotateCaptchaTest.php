@@ -96,6 +96,39 @@ class RotateCaptchaTest extends TestCase
         $this->assertFalse($this->manager->verify($result['key'], ['type' => 'rotate', 'data' => 'abc']));
     }
 
+    /** 测试：自定义背景小于请求尺寸且非正方形时，旋转裁剪后圆内不得出现透明缺口 */
+    public function testSmallCustomBackgroundFillsRotatedCircle(): void
+    {
+        $bgPath = $this->tempDir . '/bg.png';
+        $bg = (new GdDriver())->create(100, 80);
+        $bg->rectangle(0, 0, 100, 80, ['color' => '#DC1E1E', 'filled' => true]);
+        $bg->save($bgPath, 'png');
+        $bg->destroy();
+
+        try {
+            $result = $this->manager->create('rotate')
+                ->setBackground($bgPath)
+                ->setSize(200)
+                ->setAngleRange(30, 30)
+                ->generate();
+            $this->assertStringStartsWith('data:image/png;base64,', $result['image']);
+            $image = imagecreatefromstring(base64_decode(substr($result['image'], strpos($result['image'], ',') + 1)));
+            $this->assertSame(200, imagesx($image));
+            $this->assertSame(200, imagesy($image));
+            foreach ([[100, 40], [160, 100], [70, 130], [40, 100], [100, 160]] as [$px, $py]) {
+                $rgba = imagecolorat($image, $px, $py);
+                $alpha = ($rgba >> 24) & 0x7F;
+                $r = ($rgba >> 16) & 0xFF;
+                $g = ($rgba >> 8) & 0xFF;
+                $this->assertSame(0, $alpha, "($px,$py) 不应透明");
+                $this->assertGreaterThan(180, $r, "($px,$py) 应保持红色背景");
+                $this->assertLessThan(80, $g, "($px,$py) 应保持红色背景");
+            }
+        } finally {
+            @unlink($bgPath);
+        }
+    }
+
     /** 测试：setSize 与 setAngleRange 均为链式方法（返回自身） */
     public function testSettersAreFluent(): void
     {

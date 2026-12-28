@@ -76,7 +76,7 @@ class PosterConfig
     private static function deepMerge(array $base, array $overrides): array
     {
         foreach ($overrides as $key => $value) {
-            $isList = is_array($value) && array_keys($value) === range(0, count($value) - 1);
+            $isList = is_array($value) && ($value === [] || array_keys($value) === range(0, count($value) - 1));
             if (is_array($value) && !$isList
                 && isset($base[$key]) && is_array($base[$key])) {
                 $base[$key] = self::deepMerge($base[$key], $value);

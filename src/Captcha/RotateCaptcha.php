@@ -40,6 +40,13 @@ class RotateCaptcha extends AbstractCaptcha
         $this->width = $size;
         $this->height = $size;
         $bg = $this->createBackground();
+        // 自定义背景可能小于/不是 size×size；先铺满方形再旋转裁剪，否则旋转后裁切区会出现透明缺口
+        $bgSize = $bg->getSize();
+        if ($bgSize['width'] !== $size || $bgSize['height'] !== $size) {
+            $bg->resize($size, $size);
+        }
+        $this->width = $size;
+        $this->height = $size;
         $res = $bg->getResource();
         if ($res instanceof \GdImage) {
             imagefilter($res, IMG_FILTER_CONTRAST, 12);

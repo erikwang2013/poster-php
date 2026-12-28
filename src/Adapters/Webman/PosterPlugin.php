@@ -13,6 +13,10 @@ use Erikwang2013\Poster\PosterConfig;
 
 class PosterPlugin implements Bootstrap
 {
-    public static function start($worker): void { PosterConfig::load(dirname(__DIR__, 3) . '/config/poster.php'); }
+    public static function start($worker): void {
+        PosterConfig::load(dirname(__DIR__, 3) . '/config/poster.php');
+        $cfg = base_path() . '/config/poster.php';
+        if (is_file($cfg)) PosterConfig::merge(require $cfg);
+    }
     public static function builder(): PosterBuilder { return new PosterBuilder(DriverFactory::create(PosterConfig::get('image.driver'))); }
 }

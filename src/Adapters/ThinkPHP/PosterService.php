@@ -17,6 +17,11 @@ class PosterService extends Service
     {
         $this->app->bind('poster.builder', function () {
             PosterConfig::load(dirname(__DIR__, 3) . '/config/poster.php');
+            $root = method_exists($this->app, 'getRootPath') ? (string) $this->app->getRootPath() : '';
+            $cfg = rtrim($root, '/\\') . '/config/poster.php';
+            if ($root !== '' && is_file($cfg)) {
+                PosterConfig::merge(require $cfg);
+            }
             return new PosterBuilder(DriverFactory::create(PosterConfig::get('image.driver')));
         });
     }

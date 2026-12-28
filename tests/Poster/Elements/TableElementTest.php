@@ -129,6 +129,78 @@ class TableElementTest extends TestCase
         $this->assertSame([['商品A', '¥99'], ['B', 2]], $arr['rows']);
     }
 
+    /** 验证非数组的 columns/alignments/rowBg 与非数组行都抛 InvalidArgumentException，不落进 GD/array_sum */
+    public function testMalformedOptionsThrowInvalidArgumentException(): void
+    {
+        $cases = [
+            'columns'    => ['columns' => 100],
+            'alignments' => ['alignments' => 'center'],
+            'rowBg'      => ['rowBg' => '#FFFFFF'],
+            'row'        => ['rows' => ['not-an-array']],
+        ];
+        foreach ($cases as $label => $extra) {
+            try {
+                (new TableElement(array_merge(['headers' => ['A'], 'rows' => [['1']]], $extra)))
+                    ->render($this->createMock(ImageDriverInterface::class));
+                $this->fail("$label 应抛 InvalidArgumentException");
+            } catch (\InvalidArgumentException $e) {
+                $this->assertNotSame('', $e->getMessage(), $label);
+            }
+        }
+    }
+
+    /** 验证 columns 少于表头数时用 width / count(headers) 补齐，后续列不再越界警告 */
+    public function testShortColumnsArePaddedToHeaderCount(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $widths = [];
+        $xs = [];
+        $canvas->expects($this->exactly(2))->method('rectangle')->with(
+            $this->anything(), $this->anything(),
+            $this->callback(function ($w) use (&$widths) {
+                $widths[] = $w;
+                return true;
+            }),
+            $this->anything(), $this->anything()
+        )->willReturnSelf();
+        $canvas->expects($this->exactly(4))->method('text')->with(
+            $this->anything(),
+            $this->callback(function ($x) use (&$xs) {
+                $xs[] = $x;
+                return true;
+            }),
+            $this->anything(), $this->anything()
+        )->willReturnSelf();
+        (new TableElement([
+            'headers' => ['A', 'B'],
+            'rows' => [['1', '2']],
+            'columns' => [100],
+            'width' => 600,
+        ]))->render($canvas);
+        $this->assertSame([400, 400], $widths, '缺省列宽 = 600 / 2 = 300，表头与行总宽 400');
+        $this->assertSame([10, 110, 10, 110], $xs);
+    }
+
+    /** 验证非标量单元格（如数组）按空串绘制，不触发 Array to string conversion 警告 */
+    public function testNonScalarCellRendersEmptyWithoutWarning(): void
+    {
+        $messages = [];
+        set_error_handler(function (int $no, string $message) use (&$messages) {
+            $messages[] = $message;
+            return true;
+        });
+        try {
+            $canvas = $this->createMock(ImageDriverInterface::class);
+            $canvas->expects($this->exactly(2))->method('text')->with(
+                '', $this->anything(), $this->anything(), $this->anything()
+            )->willReturnSelf();
+            (new TableElement(['headers' => [['bad']], 'rows' => [[['bad']]]]))->render($canvas);
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertSame([], $messages);
+    }
+
     /** 验证单元格文本基线落在行内（imagettftext 按基线绘制，不能把 y 当顶部） */
     public function testCellBaselineStaysInsideRow(): void
     {

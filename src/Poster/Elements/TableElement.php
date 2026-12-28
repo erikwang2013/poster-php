@@ -33,14 +33,31 @@ class TableElement extends AbstractElement
             ));
         }
 
+        // 模板选项可来自远程 JSON：非数组的 columns / rowBg / alignments 与标量行直接报错，不落进 GD/array_sum
+        $colWidths = $this->options['columns'] ?? $this->options['col_widths'] ?? [];
+        if (!is_array($colWidths)) {
+            throw new InvalidArgumentException('TableElement columns must be an array');
+        }
+        $alignments = $this->options['alignments'] ?? [];
+        if (!is_array($alignments)) {
+            throw new InvalidArgumentException('TableElement alignments must be an array');
+        }
+        $rowBg = $this->options['rowBg'] ?? [];   // 文档写法：['#FFFFFF', '#F5F5F5'] 对应第一行 / 第二行
+        if (!is_array($rowBg)) {
+            throw new InvalidArgumentException('TableElement rowBg must be an array');
+        }
+        foreach ($rows as $ri => $row) {
+            if (!is_array($row)) {
+                throw new InvalidArgumentException("TableElement row {$ri} must be an array");
+            }
+        }
+
         $x = intval($this->options['x'] ?? 0);
         $y = intval($this->options['y'] ?? 0);
-        $colWidths = $this->options['columns'] ?? $this->options['col_widths'] ?? [];
         $headerHeight = intval($this->options['headerHeight'] ?? $this->options['header_height'] ?? 40);
         $rowHeight = intval($this->options['rowHeight'] ?? $this->options['row_height'] ?? 35);
         $pad = intval($this->options['cellPadding'] ?? $this->options['cell_padding'] ?? 10);
         $headerBg = $this->options['headerBg'] ?? $this->options['header_bg'] ?? '#F5F5F5';
-        $rowBg = $this->options['rowBg'] ?? [];   // 文档写法：['#FFFFFF', '#F5F5F5'] 对应第一行 / 第二行
         $evenBg = $rowBg[0] ?? $this->options['even_bg'] ?? '#FAFAFA';
         $oddBg = $rowBg[1] ?? $this->options['odd_bg'] ?? '#FFFFFF';
         $fontSize = intval($this->options['fontSize'] ?? $this->options['font_size'] ?? 14);
@@ -48,11 +65,13 @@ class TableElement extends AbstractElement
         $headerColor = $this->options['headerColor'] ?? $this->options['header_color'] ?? '#333333';
         $rowColor = $this->options['rowColor'] ?? $this->options['row_color'] ?? '#666666';
         $borderColor = $this->options['borderColor'] ?? $this->options['border_color'] ?? '#EEEEEE';
-        $alignments = $this->options['alignments'] ?? [];
 
-        if (empty($colWidths)) {
-            $colW = intval(($this->options['width'] ?? 600) / count($headers));
-            $colWidths = array_fill(0, count($headers), $colW);
+        $colWidths = array_map('intval', array_values($colWidths));
+        $defaultColW = intval(($this->options['width'] ?? 600) / count($headers));
+        if ($colWidths === []) {
+            $colWidths = array_fill(0, count($headers), $defaultColW);
+        } elseif (count($colWidths) < count($headers)) {
+            $colWidths = array_pad($colWidths, count($headers), $defaultColW);
         }
 
         $totalWidth = array_sum($colWidths);
@@ -74,7 +93,8 @@ class TableElement extends AbstractElement
                 'right'  => $colXs[$i] + $colWidths[$i] - $pad,
                 default  => $colXs[$i] + $pad,
             };
-            $canvas->text((string)$header, $cx, $this->baseline($y, $headerHeight, $fontSize), [
+            $headerText = is_scalar($header) || $header instanceof \Stringable ? (string)$header : '';
+            $canvas->text($headerText, $cx, $this->baseline($y, $headerHeight, $fontSize), [
                 'size' => $fontSize, 'color' => $headerColor, 'font' => $font, 'align' => $align,
             ]);
         }
@@ -93,7 +113,8 @@ class TableElement extends AbstractElement
                     'right'  => $colXs[$ci] + $colWidths[$ci] - $pad,
                     default  => $colXs[$ci] + $pad,
                 };
-                $canvas->text((string)$cell, $cx, $this->baseline($currentY, $rowHeight, $fontSize), [
+                $cellText = is_scalar($cell) || $cell instanceof \Stringable ? (string)$cell : '';
+                $canvas->text($cellText, $cx, $this->baseline($currentY, $rowHeight, $fontSize), [
                     'size' => $fontSize, 'color' => $rowColor, 'font' => $font, 'align' => $align,
                 ]);
             }

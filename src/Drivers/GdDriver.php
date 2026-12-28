@@ -426,7 +426,8 @@ class GdDriver implements ImageDriverInterface
     {
         $this->requireImage();
         $format = strtolower($format);
-        $encoded = self::encodeParam($format, $quality, func_num_args() >= 3);
+        // 未显式传 quality（第二个参数）时按配置取默认值：PNG 用 poster.png_compression，其余用 image.quality
+        $encoded = self::encodeParam($format, $quality, func_num_args() >= 2);
 
         ob_start();
         match ($format) {
@@ -498,7 +499,7 @@ class GdDriver implements ImageDriverInterface
     }
 
     /** 像素预算：按 memory_limit / 4（每像素 4 字节 RGBA）估算；memory_limit 不限时退回历史阈值 40M。 */
-    private static function maxPixels(): int
+    public static function maxPixels(): int
     {
         $limit = self::memoryLimitBytes();
         return $limit > 0 ? intdiv($limit, 4) : self::MAX_PIXELS;
@@ -594,7 +595,7 @@ class GdDriver implements ImageDriverInterface
     /** 在指定画布上取色；8 位色（#RRGGBBAA）自带 alpha，优先于传入的 $alpha。 */
     private function allocColorOn(\GdImage $image, string $color, int $alpha = 0): int
     {
-        $rgb = $this->hexToRgb($color);
+        $rgb = self::hexToRgb($color);
         if (strlen(ltrim($color, '#')) === 8) {
             $alpha = 127 - intval(hexdec(substr(ltrim($color, '#'), 6, 2)) / 2);
         }
@@ -602,7 +603,7 @@ class GdDriver implements ImageDriverInterface
     }
 
     /** 颜色只接受 #RGB / #RRGGBB / #RRGGBBAA，其它形式一律报错（旧实现静默变纯黑）。 */
-    private function hexToRgb(string $color): array
+    public static function hexToRgb(string $color): array
     {
         $hex = ltrim($color, '#');
         if (!preg_match('/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $hex)) {
@@ -738,7 +739,7 @@ class GdDriver implements ImageDriverInterface
         }
 
         // 亮度 → alpha（在 1/4 尺度上逐像素，成本可忽略）
-        $rgb = $this->hexToRgb($sColor);
+        $rgb = self::hexToRgb($sColor);
         $hexColor = ltrim($sColor, '#');
         if (strlen($hexColor) === 8) {
             $baseAlpha = 127 - intval(hexdec(substr($hexColor, 6, 2)) / 2);   // #RRGGBBAA

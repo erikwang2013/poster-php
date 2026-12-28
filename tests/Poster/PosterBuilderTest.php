@@ -6,6 +6,7 @@
 
 namespace Erikwang2013\Poster\Tests\Poster;
 
+use Erikwang2013\Poster\Drivers\GdDriver;
 use Erikwang2013\Poster\Drivers\ImageDriverInterface;
 use Erikwang2013\Poster\Poster\PosterBuilder;
 use Erikwang2013\Poster\Poster\PosterTemplate;
@@ -17,6 +18,12 @@ class PosterBuilderTest extends TestCase
     private function mockDriver(): ImageDriverInterface
     {
         return $this->createMock(ImageDriverInterface::class);
+    }
+
+    /** 真实 GdDriver 子类：用 func_get_args() 记录调用参数个数（PHPUnit mock 会把缺省参数补进回调） */
+    private function recordingDriver(): RecordingGdDriver
+    {
+        return new RecordingGdDriver();
     }
 
     private function tempImage(): string
@@ -130,6 +137,40 @@ class PosterBuilderTest extends TestCase
         $builder->width(100)->height(100)->background('!!not a color!!')->output('png');
     }
 
+    /** 验证 background() 仅接受 3/6/8 位十六进制，4/5/7 位等畸形长度回落白色（旧正则 3~8 位全收） */
+    public function testBackgroundRejectsMalformedHexLengths(): void
+    {
+        foreach (['#1234', '#12345', '#1234567', '12345', '#123456789'] as $invalid) {
+            $driver = $this->mockDriver();
+            $driver->expects($this->once())->method('rectangle')->with(
+                0, 0, 100, 100,
+                $this->callback(fn(array $o) => $o['color'] === '#FFFFFF')
+            );
+            (new PosterBuilder($driver))->width(100)->height(100)->background($invalid)->output('png');
+        }
+    }
+
+    /** 验证 backgroundGradient() 支持无 # / 3 位短色（旧实现按 #RRGGBB 固定切片） */
+    public function testBackgroundGradientAcceptsShortHex(): void
+    {
+        $colors = [];
+        $driver = $this->recordingDriver();
+        $driver->onRectangle = function (array $o) use (&$colors) {
+            $colors[] = $o['color'];
+        };
+        (new PosterBuilder($driver))->width(24)->height(16)->backgroundGradient('f00', '00f')->output('png');
+        $this->assertSame(['#BB0044', '#3300CC'], $colors);
+    }
+
+    /** 验证 backgroundGradient() 非法颜色抛 InvalidArgumentException，不再静默算错色 */
+    public function testBackgroundGradientRejectsInvalidColor(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid color');
+        (new PosterBuilder($this->mockDriver()))->width(10)->height(10)
+            ->backgroundGradient('#12345', '#FFFFFF')->output('png');
+    }
+
     /** 验证 vertical 渐变按高度分带画 167 个色带（1334/8） */
     public function testBackgroundGradientVerticalBands(): void
     {
@@ -198,24 +239,57 @@ class PosterBuilderTest extends TestCase
         $this->assertTrue($builder->save('/tmp/any.jpg', 75));
     }
 
-    /** 验证 save() 按扩展名推断格式（此前恒写 jpg），未知扩展名回落 jpg */
+    /** 验证 save() 按扩展名推断格式（此前恒写 jpg），未知扩展名回落 jpg；PNG 不传 quality 交给驱动读 png_compression */
     public function testSaveInfersFormatFromExtension(): void
     {
         $cases = [
-            '/tmp/a.jpg'    => 'jpg',
-            '/tmp/a.jpeg'   => 'jpeg',
-            '/tmp/a.PNG'    => 'png',
-            '/tmp/a.webp'   => 'webp',
-            '/tmp/a.gif'    => 'gif',
-            '/tmp/a'        => 'jpg',
-            '/tmp/a.bmp'    => 'jpg',
+            ['/tmp/a.jpg', 'jpg', 90],
+            ['/tmp/a.jpeg', 'jpeg', 90],
+            ['/tmp/a.PNG', 'png', null],
+            ['/tmp/a.webp', 'webp', 90],
+            ['/tmp/a.gif', 'gif', 90],
+            ['/tmp/a', 'jpg', 90],
+            ['/tmp/a.bmp', 'jpg', 90],
         ];
-        foreach ($cases as $path => $expected) {
-            $driver = $this->mockDriver();
-            $driver->expects($this->once())->method('save')->with($path, $expected, 90)->willReturn(true);
+        foreach ($cases as [$path, $expected, $quality]) {
+            $driver = $this->recordingDriver();
             $builder = new PosterBuilder($driver);
             $builder->width(10)->height(10);
             $this->assertTrue($builder->save($path), "save($path) 应返回 true");
+            $this->assertSame(
+                $quality === null ? [$path, $expected] : [$path, $expected, $quality],
+                $driver->calls[0][1],
+                "save($path) 传给驱动的参数"
+            );
+        }
+    }
+
+    /** 验证 save() 显式传 quality 时 PNG 也原样透传，不读配置 */
+    public function testSavePassesExplicitPngQualityToDriver(): void
+    {
+        $driver = $this->recordingDriver();
+        $this->assertTrue((new PosterBuilder($driver))->width(10)->height(10)->save('/tmp/q.png', 25));
+        $this->assertSame(['/tmp/q.png', 'png', 25], $driver->calls[0][1]);
+    }
+
+    /** 验证 output() 质量接线：非 PNG 缺省读 poster.jpeg_quality，显式质量透传，PNG 缺省省略参数 */
+    public function testOutputQualityDelegation(): void
+    {
+        PosterConfig::merge(['poster' => ['jpeg_quality' => 55]]);
+        try {
+            $driver = $this->recordingDriver();
+            $builder = new PosterBuilder($driver);
+            $builder->width(10)->height(10);
+            $this->assertSame('out', $builder->output('jpg'));
+            $this->assertSame('out', $builder->output('jpeg', 30));
+            $this->assertSame('out', $builder->output('png'));
+            $this->assertSame('out', $builder->output('png', 40));
+            $this->assertSame(
+                [['jpg', 55], ['jpeg', 30], ['png'], ['png', 40]],
+                array_column($driver->calls, 1)
+            );
+        } finally {
+            PosterConfig::reset();
         }
     }
 
@@ -337,5 +411,34 @@ class PosterBuilderTest extends TestCase
         $driver->expects($this->once())->method('destroy');
         $builder = new PosterBuilder($driver);
         $builder->destroy();
+    }
+}
+
+/** 记录 save/output 原始入参（含 func_num_args 语义）的真实 GdDriver 子类 */
+class RecordingGdDriver extends GdDriver
+{
+    /** @var array<int, array{0: string, 1: array}> */
+    public array $calls = [];
+    /** @var callable|null */
+    public $onRectangle = null;
+
+    public function save(string $path, string $format = 'jpg', int $quality = 90): bool
+    {
+        $this->calls[] = ['save', func_get_args()];
+        return true;
+    }
+
+    public function output(string $format = 'jpg', int $quality = 90): string
+    {
+        $this->calls[] = ['output', func_get_args()];
+        return 'out';
+    }
+
+    public function rectangle(int $x, int $y, int $width, int $height, array $options = []): static
+    {
+        if ($this->onRectangle !== null) {
+            ($this->onRectangle)($options);
+        }
+        return parent::rectangle($x, $y, $width, $height, $options);
     }
 }

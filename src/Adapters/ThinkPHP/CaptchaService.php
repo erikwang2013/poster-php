@@ -18,6 +18,11 @@ class CaptchaService extends Service
     {
         $this->app->bind('poster.captcha', function () {
             PosterConfig::load(dirname(__DIR__, 3) . '/config/poster.php');
+            $root = method_exists($this->app, 'getRootPath') ? (string) $this->app->getRootPath() : '';
+            $cfg = rtrim($root, '/\\') . '/config/poster.php';
+            if ($root !== '' && is_file($cfg)) {
+                PosterConfig::merge(require $cfg);
+            }
             return new CaptchaManager(DriverFactory::create(PosterConfig::get('image.driver')), StorageFactory::create(PosterConfig::get('captcha.storage')));
         });
     }

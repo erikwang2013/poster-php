@@ -6,6 +6,7 @@
 
 namespace Erikwang2013\Poster\Tests\Poster\Elements;
 
+use Erikwang2013\Poster\Drivers\GdDriver;
 use Erikwang2013\Poster\Drivers\ImageDriverInterface;
 use Erikwang2013\Poster\Poster\Elements\QrcodeElement;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +41,7 @@ class QrcodeElementTest extends TestCase
         $canvas = $this->createMock(ImageDriverInterface::class);
         $canvas->expects($this->once())->method('image');
         $canvas->expects($this->once())->method('text')->with(
-            'Scan me', 100, $renderSize + 20,
+            'Scan me', intdiv($renderSize, 2), $renderSize + 20,
             $this->callback(fn(array $o) => $o['align'] === 'center'
                 && $o['size'] === 14
                 && $o['color'] === '#999999')
@@ -57,7 +58,7 @@ class QrcodeElementTest extends TestCase
         $renderSize = $this->actualQrSize('https://erik.xyz/page', 180);
         $canvas = $this->createMock(ImageDriverInterface::class);
         $canvas->expects($this->once())->method('text')->with(
-            '扫码查看详情', 275 + 90, 60 + $renderSize + 20, $this->anything()
+            '扫码查看详情', 275 + intdiv($renderSize, 2), 60 + $renderSize + 20, $this->anything()
         );
         (new QrcodeElement([
             'content' => 'https://erik.xyz/page', 'size' => 180, 'x' => 275, 'y' => 60,
@@ -96,6 +97,40 @@ class QrcodeElementTest extends TestCase
             (new QrcodeElement(['content' => 'x', 'size' => 100, 'logo' => $logo]))->render($canvas);
         } finally {
             unlink($logo);
+        }
+    }
+
+    /** 验证 logo 按实际渲染尺寸（198 而非请求的 200）计算 43px 并居中在 77..119 */
+    public function testLogoIsCenteredOnActualQrSize(): void
+    {
+        $renderSize = $this->actualQrSize('https://erik.xyz/page', 200);
+        $this->assertSame(198, $renderSize, '该用例依赖实际尺寸 198');
+        $logoSize = intval($renderSize * 0.22);
+        $offset = intdiv($renderSize - $logoSize, 2);
+        $logo = sys_get_temp_dir() . '/qr-logo-' . uniqid() . '.png';
+        $src = imagecreatetruecolor(10, 10);
+        imagefill($src, 0, 0, imagecolorallocate($src, 255, 0, 0));
+        imagepng($src, $logo);
+        $canvas = (new GdDriver())->create(300, 300);
+        try {
+            (new QrcodeElement([
+                'content' => 'https://erik.xyz/page', 'size' => 200, 'logo' => $logo,
+            ]))->render($canvas);
+            $res = $canvas->getResource();
+            $this->assertSame(0xFF0000, imagecolorat($res, $offset, $offset) & 0xFFFFFF, 'logo 左上角应为红');
+            $this->assertSame(
+                0xFF0000,
+                imagecolorat($res, $offset + $logoSize - 1, $offset + $logoSize - 1) & 0xFFFFFF,
+                'logo 右下角应为红'
+            );
+            $this->assertNotSame(
+                0xFF0000,
+                imagecolorat($res, $offset + $logoSize, $offset + $logoSize) & 0xFFFFFF,
+                'logo 外一像素不应为红（旧 44px/偏移 78 会盖到这里）'
+            );
+        } finally {
+            $canvas->destroy();
+            @unlink($logo);
         }
     }
 

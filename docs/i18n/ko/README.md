@@ -28,7 +28,7 @@ poster-php는 PHP 이미지 툴킷으로, 두 가지만 하고 그것을 충분�
 
 ```
 poster-php/
-├── src/                        # 코어 코드: PHP 파일 69개 / 약 6803줄
+├── src/                        # 코어 코드: PHP 파일 69개 / 약 6806줄
 │   ├── Captcha/                # 캡차 모듈: 인터페이스 + 추상 기반 클래스 + 구현 3종 + 팩토리 + 매니저
 │   │                           #   + RateLimiter(레이트 리밋) / TrajectoryVerifier(궤적 검증)
 │   ├── Poster/                 # 포스터 모듈 (Elements/ElementRegistry.php가 요소 단일 등록 지점)

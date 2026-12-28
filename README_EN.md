@@ -28,7 +28,7 @@ poster-php is a PHP image toolkit that does two things, and does them well:
 
 ```
 poster-php/
-├── src/                        # core: 69 PHP files / ~6803 lines
+├── src/                        # core: 69 PHP files / ~6806 lines
 │   ├── Captcha/                # captcha module: interface + abstract base + 3 impls + factory + manager
 │   ├── Poster/                 # poster module
 │   │   ├── PosterBuilder.php   # fluent builder, 14 addXxx() methods

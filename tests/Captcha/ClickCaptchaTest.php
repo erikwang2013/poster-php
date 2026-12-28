@@ -295,6 +295,25 @@ class ClickCaptchaTest extends TestCase
         $this->assertSame($thumbs, array_unique($thumbs));
     }
 
+    /** 回归：SHAPES 中每个形状名都有独立图元实现（'bar' 曾漏写 switch 分支，落到 default 与 circle 同形） */
+    public function testEveryShapeNameHasDistinctVector(): void
+    {
+        $ref = new \ReflectionClass(ClickCaptcha::class);
+        $drawShape = $ref->getMethod('drawShape');
+        if (PHP_VERSION_ID < 80100) {
+            $drawShape->setAccessible(true);
+        }
+        $captcha = $this->manager->create('click');
+        $seen = [];
+        foreach ($ref->getConstant('SHAPES') as $shape) {
+            $canvas = (new GdDriver())->create(28, 28);
+            $drawShape->invoke($captcha, $canvas, $shape, 14, 14, 22, '#37474F');
+            $seen[$shape] = $canvas->output('png');
+            $canvas->destroy();
+        }
+        $this->assertCount(count($seen), array_unique($seen), '每个形状应渲染出不同像素');
+    }
+
     /** 测试：缩略图用中性色渲染，不把画布上的随机目标色泄露给前端 */
     public function testIconThumbDoesNotLeakCanvasColor(): void
     {

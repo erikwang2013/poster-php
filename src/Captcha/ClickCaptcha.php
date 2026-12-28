@@ -241,6 +241,9 @@ class ClickCaptcha extends AbstractCaptcha
             case 'rounded':
                 $canvas->rectangle($cx - $r, $cy - $r, $size, $size, $filled + ['radius' => $stroke * 2]);
                 break;
+            case 'bar':
+                $canvas->rectangle($cx - $r, $cy - intdiv($stroke, 2), $size, $stroke, $filled);
+                break;
             case 'cross':
                 $canvas->rectangle($cx - $r, $cy - intdiv($stroke, 2), $size, $stroke, $filled);
                 $canvas->rectangle($cx - intdiv($stroke, 2), $cy - $r, $stroke, $size, $filled);

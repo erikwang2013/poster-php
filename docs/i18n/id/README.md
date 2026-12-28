@@ -28,7 +28,7 @@ poster-php adalah toolkit gambar PHP yang hanya mengerjakan dua hal, dan mengerj
 
 ```
 poster-php/
-├── src/                        # kode inti: 69 file PHP / sekitar 6803 baris
+├── src/                        # kode inti: 69 file PHP / sekitar 6806 baris
 │   ├── Captcha/                # modul captcha: antarmuka + kelas abstrak + 3 implementasi + factory + manager
 │   │                           #   + RateLimiter (pembatasan) / TrajectoryVerifier (verifikasi jejak)
 │   ├── Poster/                 # modul poster (Elements/ElementRegistry.php sebagai registri elemen terpusat)

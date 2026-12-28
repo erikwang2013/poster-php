@@ -28,7 +28,7 @@ poster-php — это набор инструментов для работы с
 
 ```
 poster-php/
-├── src/                        # Ядро: 69 PHP-файлов / около 6689 строк
+├── src/                        # Ядро: 69 PHP-файлов / около 6799 строк
 │   ├── Captcha/                # Модуль капчи: интерфейс + абстрактный базовый класс + 3 реализации + фабрика + менеджер
 │   │                           #   + RateLimiter (лимиты) / TrajectoryVerifier (проверка траектории)
 │   ├── Poster/                 # Модуль постеров (Elements/ElementRegistry.php — единый реестр элементов)
@@ -874,7 +874,7 @@ return [
 | `captcha.rate_limit` | `{max:30,window:60}` | Оконный лимит на сессию/аккаунт; идентификатор по умолчанию — session_id, без сессии — IP клиента |
 | `captcha.trajectory` | `{enabled:false,…}` | Проверка траектории перетаскивания (по умолчанию выключена) |
 | `captcha.cache.pool` | `null` | Объект пула PSR-16 (используется при `storage=cache`); можно задать в рантайме через `StorageFactory::setPsr16Pool()` |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Адаптер Laravel: регистрирует endpoint картинки `GET {path}/{key}`, сразу возвращающий PNG |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Адаптер Laravel: регистрирует endpoint картинки `GET {path}`, сразу возвращающий PNG |
 
 ## Открытый исходный код даётся непросто — поддержите проект
 

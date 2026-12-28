@@ -30,7 +30,7 @@ poster-php 是一个 PHP 图像工具包，只做两件事，并且做到够用�
 
 ```
 poster-php/
-├── src/                        # 核心代码：69 个 PHP 文件 / 约 6689 行
+├── src/                        # 核心代码：69 个 PHP 文件 / 约 6799 行
 │   ├── Captcha/                # 验证码模块：接口 + 抽象基类 + 3 种实现 + 工厂 + 管理器
 │   │                           #   + RateLimiter（限流）/ TrajectoryVerifier（轨迹校验）
 │   ├── Poster/                 # 海报模块（Elements/ElementRegistry.php 为元素单点注册表）
@@ -876,7 +876,7 @@ return [
 | `captcha.rate_limit` | `{max:30,window:60}` | 会话/账号级窗口限流；身份默认取 session_id，无会话时取客户端 IP |
 | `captcha.trajectory` | `{enabled:false,…}` | 行为轨迹校验（默认关闭） |
 | `captcha.cache.pool` | `null` | PSR-16 池对象（`storage=cache` 时用），也可运行时 `StorageFactory::setPsr16Pool()` |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Laravel 适配器：注册图片端点 `GET {path}/{key}` 直接返回 PNG |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Laravel 适配器：注册图片端点 `GET {path}` 直接返回 PNG |
 
 ## 开源不易，欢迎支持
 

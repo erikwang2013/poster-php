@@ -28,7 +28,7 @@ poster-php は PHP の画像ツールキットです。やることは 2 つだ�
 
 ```
 poster-php/
-├── src/                        # コアコード：69 個の PHP ファイル / 約 6689 行
+├── src/                        # コアコード：69 個の PHP ファイル / 約 6799 行
 │   ├── Captcha/                # CAPTCHA モジュール：インターフェース + 抽象基底クラス + 3 実装 + ファクトリ + マネージャ
 │   │                           #   + RateLimiter（レート制限）/ TrajectoryVerifier（軌跡検証）
 │   ├── Poster/                 # ポスターモジュール（Elements/ElementRegistry.php が要素の単一登録先）
@@ -874,7 +874,7 @@ return [
 | `captcha.rate_limit` | `{max:30,window:60}` | セッション / アカウント単位のウィンドウ制限。識別子はデフォルトで session_id、セッションが無ければクライアント IP |
 | `captcha.trajectory` | `{enabled:false,…}` | 行動軌跡の検証（デフォルト無効） |
 | `captcha.cache.pool` | `null` | PSR-16 プールオブジェクト（`storage=cache` のときに使用）。実行時に `StorageFactory::setPsr16Pool()` でも設定可能 |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Laravel アダプタ：画像エンドポイント `GET {path}/{key}` を登録し PNG を直接返す |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Laravel アダプタ：画像エンドポイント `GET {path}` を登録し PNG を直接返す |
 
 ## オープンソースの継続にはご支援をお願いします
 

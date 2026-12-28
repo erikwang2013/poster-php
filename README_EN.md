@@ -28,7 +28,7 @@ poster-php is a PHP image toolkit that does two things, and does them well:
 
 ```
 poster-php/
-├── src/                        # core: 69 PHP files / ~6689 lines
+├── src/                        # core: 69 PHP files / ~6799 lines
 │   ├── Captcha/                # captcha module: interface + abstract base + 3 impls + factory + manager
 │   ├── Poster/                 # poster module
 │   │   ├── PosterBuilder.php   # fluent builder, 14 addXxx() methods
@@ -551,7 +551,7 @@ Key config options:
 | `captcha.rate_limit` | `{max:30,window:60}` | Per-session (or per-IP) window; identity defaults to session_id, falling back to the client IP |
 | `captcha.trajectory` | `{enabled:false,…}` | Interaction trajectory checks (off by default) |
 | `captcha.cache.pool` | `null` | PSR-16 pool object for `storage=cache` (or `StorageFactory::setPsr16Pool()` at runtime) |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Laravel adapter: registers `GET {path}/{key}` returning PNG directly |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Laravel adapter: registers `GET {path}` returning PNG directly |
 
 ## Support Open Source
 

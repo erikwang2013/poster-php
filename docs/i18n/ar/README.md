@@ -28,7 +28,7 @@ poster-php مجموعة أدوات PHP للصور تفعل شيئين فقط، �
 
 ```
 poster-php/
-├── src/                        # الكود الأساسي: 69 ملف PHP / نحو 6689 سطرًا
+├── src/                        # الكود الأساسي: 69 ملف PHP / نحو 6799 سطرًا
 │   ├── Captcha/                # وحدة التحقق: واجهة + صنف أساسي مجرّد + 3 تطبيقات + مصنع + مدير
 │   │                           #   + RateLimiter (تحديد المعدل) / TrajectoryVerifier (التحقق من المسار)
 │   ├── Poster/                 # وحدة الملصق (Elements/ElementRegistry.php سجل التسجيل الموحّد للعناصر)
@@ -874,7 +874,7 @@ return [
 | `captcha.rate_limit` | `{max:30,window:60}` | تحديد معدل على مستوى الجلسة/الحساب في نافذة زمنية؛ والهوية تُؤخذ من session_id افتراضيًا، وعند غياب الجلسة من عنوان IP للعميل |
 | `captcha.trajectory` | `{enabled:false,…}` | التحقق من مسار السلوك (مغلق افتراضيًا) |
 | `captcha.cache.pool` | `null` | كائن مخزن PSR-16 (يُستخدم عند `storage=cache`)، ويمكن ضبطه وقت التشغيل عبر `StorageFactory::setPsr16Pool()` |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | محوّل Laravel: يسجّل نقطة نهاية للصورة `GET {path}/{key}` تعيد PNG مباشرة |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | محوّل Laravel: يسجّل نقطة نهاية للصورة `GET {path}` تعيد PNG مباشرة |
 
 ## المصدر المفتوح ليس سهلًا، ودعمكم مرحّب به
 

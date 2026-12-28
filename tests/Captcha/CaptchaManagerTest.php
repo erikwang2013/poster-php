@@ -245,6 +245,22 @@ class CaptchaManagerTest extends TestCase
         $this->assertTrue($manager->verify('k', ['type' => 'slider', 'data' => 199]));
     }
 
+    /** 回归：tolerance 配成非数组/非数值项时回落默认值，不触发 TypeError */
+    public function testMalformedToleranceConfigFallsBackToDefaults(): void
+    {
+        PosterConfig::merge(['captcha' => ['tolerance' => 'bad']]);
+        [$manager] = $this->managerWith($this->storedSlider(100));
+        $this->assertTrue($manager->verify('k', ['type' => 'slider', 'data' => 104]));
+        $this->assertFalse($manager->verify('k', ['type' => 'slider', 'data' => 105]));
+
+        PosterConfig::merge(['captcha' => ['tolerance' => ['click' => 'bad', 'rotate' => ['x'], 'slider' => null]]]);
+        [$m2] = $this->managerWith(['type' => 'click', 'attempts' => 0, 'targets' => [['x' => 100, 'y' => 100]]]);
+        $this->assertTrue($m2->verify('k', ['type' => 'click', 'data' => [[118, 100]]]));
+
+        [$m3] = $this->managerWith($this->storedRotate(30));
+        $this->assertTrue($m3->verify('k', ['type' => 'rotate', 'data' => 35]));
+    }
+
     /** 测试：存储 targets 为空数组时必须失败（校验需非空数据，防止篡改存储绕过） */
     public function testVerifyEmptyTargetsWithEmptyDataFails(): void
     {

@@ -104,6 +104,23 @@ class TrajectoryVerifierTest extends TestCase
         ]]));
     }
 
+    /** 回归：min_points 配成 0 时空轨迹仍应拒绝，不再访问 $points[0] 触发警告 */
+    public function testEmptyTrailRejectedEvenWhenMinPointsZero(): void
+    {
+        $verifier = $this->enable(['min_points' => 0]);
+        $messages = [];
+        set_error_handler(function (int $no, string $message) use (&$messages) {
+            $messages[] = $message;
+            return true;
+        });
+        try {
+            $this->assertFalse($verifier->verify(['x' => 100, 'duration' => 900, 'trail' => []]));
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertSame([], $messages);
+    }
+
     /** 测试：阈值可配置（max_linearity 调低后允许更接近直线的轨迹） */
     public function testThresholdsComeFromConfig(): void
     {

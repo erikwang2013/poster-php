@@ -134,6 +134,30 @@ class QrcodeElementTest extends TestCase
         }
     }
 
+    /** 回归：content 为 '0' 不应被 empty() 当空跳过 */
+    public function testZeroContentStillRenders(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->once())->method('image');
+        (new QrcodeElement(['content' => '0', 'size' => 80]))->render($canvas);
+    }
+
+    /** 回归：非标量 content/label/logo/level 不触发 TypeError；空内容不渲染 */
+    public function testMalformedOptionsAreIgnored(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->never())->method('image');
+        (new QrcodeElement(['content' => ['bad']]))->render($canvas);
+
+        $canvas2 = $this->createMock(ImageDriverInterface::class);
+        $canvas2->expects($this->once())->method('image');
+        $canvas2->expects($this->never())->method('text');
+        (new QrcodeElement([
+            'content' => 'x', 'size' => 80,
+            'logo' => ['bad'], 'label' => ['bad'], 'level' => ['bad'],
+        ]))->render($canvas2);
+    }
+
     /** 验证 resolve() 替换 content 占位符 */
     public function testResolveReplacesContentPlaceholder(): void
     {

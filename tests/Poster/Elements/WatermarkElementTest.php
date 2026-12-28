@@ -116,6 +116,19 @@ class WatermarkElementTest extends TestCase
         }
     }
 
+    /** 回归：text 为 '0' 不应被 empty() 跳过；非标量 text 不渲染 */
+    public function testZeroTextRendersAndNonScalarTextIsIgnored(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->once())->method('getSize')->willReturn(['width' => 300, 'height' => 200]);
+        $canvas->expects($this->exactly(4))->method('text')->with('0', $this->anything(), $this->anything(), $this->anything());
+        (new WatermarkElement(['text' => '0']))->render($canvas);
+
+        $canvas2 = $this->createMock(ImageDriverInterface::class);
+        $canvas2->expects($this->never())->method('text');
+        (new WatermarkElement(['text' => ['bad']]))->render($canvas2);
+    }
+
     /** 验证 resolve() 替换 text 占位符 */
     public function testResolveReplacesTextPlaceholder(): void
     {

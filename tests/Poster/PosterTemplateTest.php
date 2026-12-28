@@ -204,6 +204,41 @@ class PosterTemplateTest extends TestCase
         );
     }
 
+    /** 回归：fromConfig 对非数值/非正宽高与非数组 elements 抛 InvalidArgumentException（此前 TypeError） */
+    public function testFromConfigValidatesDimensionsAndElements(): void
+    {
+        $cases = [
+            ['width' => 'wide'],
+            ['height' => ['bad']],
+            ['width' => 0],
+            ['height' => -10],
+            ['elements' => 'not-an-array'],
+        ];
+        foreach ($cases as $bad) {
+            try {
+                PosterTemplate::fromConfig($bad);
+                $this->fail('非法模板配置应抛 InvalidArgumentException：' . json_encode($bad));
+            } catch (\InvalidArgumentException $e) {
+                $this->assertNotSame('', $e->getMessage());
+            }
+        }
+        $t = PosterTemplate::fromConfig(['width' => '300', 'height' => '400']);
+        $this->assertSame(300, $t->getWidth());
+        $this->assertSame(400, $t->getHeight());
+    }
+
+    /** 回归：toJson 对非法 UTF-8 容错编码，对无法编码的值抛 RuntimeException 而不是返回 false */
+    public function testToJsonHandlesInvalidUtf8AndRejectsUnencodable(): void
+    {
+        $t = new PosterTemplate(10, 10, [['type' => 'text', 'text' => "bad\xB1utf8"]]);
+        $this->assertIsArray(json_decode($t->toJson(), true));
+
+        $t2 = new PosterTemplate(10, 10, [['type' => 'text', 'n' => INF]]);
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Failed to encode template JSON');
+        $t2->toJson();
+    }
+
     /** 验证 toArray/toJson 序列化与反序列化往返一致 */
     public function testToArrayAndToJsonRoundTrip(): void
     {

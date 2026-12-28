@@ -293,6 +293,40 @@ class ImagickDriverTest extends TestCase
         $this->assertGreaterThan(0, $semi, '文字应有半透明像素（alpha 未生效说明 8 位色被丢弃）');
     }
 
+    /** 回归：rectangle 带 opacity 时保留填充色（旧实现只设透明度不设色，整块画成黑色） */
+    public function testRectangleOpacityKeepsFillColor(): void
+    {
+        $d = (new ImagickDriver())->create(40, 40)->rectangle(5, 5, 30, 30, ['color' => '#FF0000', 'opacity' => 0.5]);
+        $decoded = imagecreatefromstring(base64_decode(substr($d->output('png'), strpos($d->output('png'), ',') + 1)));
+        $this->assertNotFalse($decoded);
+        $pixel = imagecolorat($decoded, 20, 20);
+        $this->assertSame(0xFF0000, $pixel & 0xFFFFFF, '带透明度时填充色不应变成黑色');
+        $alpha = ($pixel >> 24) & 0x7F;
+        $this->assertGreaterThan(0, $alpha);
+        $this->assertLessThan(127, $alpha);
+    }
+
+    /** 回归：非法/非字符串颜色统一抛 InvalidArgumentException；非数组 shadow 与非字符串 font 不抛 TypeError */
+    public function testInvalidColorsAndMalformedOptionsThrowCleanly(): void
+    {
+        $d = (new ImagickDriver())->create(20, 20);
+        foreach (['#GGGGGG', 'not-a-color', ['#FF0000'], 123] as $bad) {
+            try {
+                $d->rectangle(0, 0, 5, 5, ['color' => $bad]);
+                $this->fail('非法颜色应抛 InvalidArgumentException：' . var_export($bad, true));
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringContainsString('Invalid color', $e->getMessage());
+            }
+        }
+
+        $canvas = (new ImagickDriver())->create(30, 30);
+        $overlay = (new ImagickDriver())->create(10, 10);
+        $canvas->image($overlay, 0, 0, ['shadow' => 'bad', 'radius' => 'bad']);
+        $canvas->text('x', 0, 0, ['font' => ['bad'], 'maxWidth' => 'bad', 'lineHeight' => 'bad', 'angle' => 'bad']);
+        $overlay->destroy();
+        $canvas->destroy();
+    }
+
     /**
      * 回归：JPEG 等无 alpha 通道来源经 mask/circle 后同样产生透明。
      * DSTIN 不会为无通道目标凭空创建 alpha——修复前掩膜/圆形外的区域保持整块不透明

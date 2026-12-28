@@ -48,6 +48,14 @@ class TextElementTest extends TestCase
         (new TextElement())->render($canvas);
     }
 
+    /** 回归：非标量 text/content 按空串渲染，不触发 TypeError */
+    public function testNonScalarTextRendersEmptyString(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->once())->method('text')->with('', 0, 0, $this->anything());
+        (new TextElement(['text' => ['bad']]))->render($canvas);
+    }
+
     /** 验证 resolve() 替换 text 键占位符并返回自身 */
     public function testResolveReplacesTextPlaceholders(): void
     {

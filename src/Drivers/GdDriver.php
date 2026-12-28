@@ -137,15 +137,16 @@ class GdDriver implements ImageDriverInterface
         // 字号上限：模板传入的超大值会让 FreeType 分配巨型字形位图
         $size     = min(2000.0, max(1.0, floatval($options['size'] ?? 16)));
         $color    = $options['color'] ?? '#000000';
-        $angle    = $options['angle'] ?? 0;
-        $maxWidth = $options['maxWidth'] ?? 0;
+        $angle    = floatval($options['angle'] ?? 0);
+        $maxWidth = intval($options['maxWidth'] ?? 0);
         $align    = $options['align'] ?? 'left';
-        $lineHeight = $options['lineHeight'] ?? intval($size * 1.5);
+        $lineHeight = intval($options['lineHeight'] ?? intval($size * 1.5));
 
         // 与形状路径同一套取色：8 位色（#RRGGBBAA）的 alpha 在文字上同样生效
         $alloc = $this->allocColor($color);
+        $hasFont = is_string($fontFile) && $fontFile !== '' && is_file($fontFile);
 
-        if ($fontFile && is_file($fontFile)) {
+        if ($hasFont) {
             $measure = function (string $token) use ($size, $fontFile) {
                 $bbox = @imagettfbbox($size, 0, $fontFile, $token);
                 return $bbox === false ? null : $bbox[2] - $bbox[0];
@@ -217,12 +218,12 @@ class GdDriver implements ImageDriverInterface
             $ovH = $destH;
         }
 
-        if (($options['radius'] ?? 0) > 0) {
-            $rounded = $this->roundCornersGD($ov, intval($options['radius']));
-            $ov = $rounded;
+        $radius = intval($options['radius'] ?? 0);
+        if ($radius > 0) {
+            $ov = $this->roundCornersGD($ov, $radius);
         }
 
-        if (isset($options['shadow'])) {
+        if (isset($options['shadow']) && is_array($options['shadow'])) {
             $this->drawShadowGD($options['shadow'], $x, $y, $destW, $destH);
         }
 
@@ -587,14 +588,17 @@ class GdDriver implements ImageDriverInterface
         return intval((1 - max(0.0, min(1.0, $value))) * 127);
     }
 
-    private function allocColor(string $color, int $alpha = 0): int
+    private function allocColor($color, int $alpha = 0): int
     {
         return $this->allocColorOn($this->resource, $color, $alpha);
     }
 
     /** 在指定画布上取色；8 位色（#RRGGBBAA）自带 alpha，优先于传入的 $alpha。 */
-    private function allocColorOn(\GdImage $image, string $color, int $alpha = 0): int
+    private function allocColorOn(\GdImage $image, $color, int $alpha = 0): int
     {
+        if (!is_string($color)) {
+            throw new InvalidArgumentException('Invalid color: expected string, got ' . get_debug_type($color));
+        }
         $rgb = self::hexToRgb($color);
         if (strlen(ltrim($color, '#')) === 8) {
             $alpha = 127 - intval(hexdec(substr(ltrim($color, '#'), 6, 2)) / 2);
@@ -603,8 +607,11 @@ class GdDriver implements ImageDriverInterface
     }
 
     /** 颜色只接受 #RGB / #RRGGBB / #RRGGBBAA，其它形式一律报错（旧实现静默变纯黑）。 */
-    public static function hexToRgb(string $color): array
+    public static function hexToRgb($color): array
     {
+        if (!is_string($color)) {
+            throw new InvalidArgumentException('Invalid color: expected string, got ' . get_debug_type($color));
+        }
         $hex = ltrim($color, '#');
         if (!preg_match('/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $hex)) {
             throw new InvalidArgumentException(
@@ -711,6 +718,9 @@ class GdDriver implements ImageDriverInterface
     private function drawShadowGD(array $shadow, int $x, int $y, int $w, int $h): void
     {
         $sColor  = $shadow['color'] ?? '#00000033';
+        if (!is_string($sColor)) {
+            $sColor = '#00000033';
+        }
         $offsetX = intval($shadow['offsetX'] ?? 4);
         $offsetY = intval($shadow['offsetY'] ?? 4);
         // 上限防止模板传入超大 blur 时按 (w + 2*blur)² 分配画布（可远程触发 OOM）

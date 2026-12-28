@@ -82,6 +82,32 @@ class GdDriverGuardTest extends TestCase
         (new GdDriver())->create(20, 20)->text('X', 0, 10, ['font' => null, 'color' => 'zzz']);
     }
 
+    /** 回归：模板驱动的非字符串 font/color/shadow 不再抛 TypeError，非法颜色统一抛 InvalidArgumentException */
+    public function testMalformedTextShadowAndColorOptionsDoNotTypeError(): void
+    {
+        $canvas = (new GdDriver())->create(30, 30);
+        $canvas->text('Hi', 0, 10, ['font' => ['not-a-path'], 'color' => '#000000', 'maxWidth' => 'wide']);
+        $overlay = (new GdDriver())->create(6, 6);
+        $canvas->image($overlay, 0, 0, ['shadow' => 'not-an-array', 'radius' => 'not-an-int']);
+
+        foreach ([['#FF0000'], ['nested' => 'x']] as $badColor) {
+            try {
+                $canvas->rectangle(0, 0, 5, 5, ['color' => $badColor]);
+                $this->fail('非字符串颜色应抛 InvalidArgumentException');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringContainsString('Invalid color', $e->getMessage());
+            }
+            try {
+                GdDriver::hexToRgb($badColor);
+                $this->fail('hexToRgb 非字符串参数应抛 InvalidArgumentException');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringContainsString('Invalid color', $e->getMessage());
+            }
+        }
+        $overlay->destroy();
+        $canvas->destroy();
+    }
+
     /** 合法写法都要能过：#RGB / #RRGGBB / #RRGGBBAA / 不带 # / 小写。 */
     public function testValidColorFormsAccepted(): void
     {

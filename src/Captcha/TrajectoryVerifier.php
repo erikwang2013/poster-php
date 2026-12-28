@@ -60,7 +60,8 @@ class TrajectoryVerifier
         }
 
         $duration = floatval($data['duration']);
-        if (count($points) < intval(PosterConfig::get('captcha.trajectory.min_points', 4))
+        if ($points === []
+            || count($points) < intval(PosterConfig::get('captcha.trajectory.min_points', 4))
             || $duration < floatval(PosterConfig::get('captcha.trajectory.min_duration', 300))
             || $duration > floatval(PosterConfig::get('captcha.trajectory.max_duration', 5000))) {
             return false;

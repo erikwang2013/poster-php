@@ -18,7 +18,9 @@ class AvatarElement extends AbstractElement
      */
     public function render(ImageDriverInterface $canvas): void
     {
-        $img = $this->loadImage($this->options['src'] ?? '');
+        $src = $this->options['src'] ?? '';
+        if (!is_string($src)) return;
+        $img = $this->loadImage($src);
         if ($img === null) return;
 
         $size = $this->positive(intval($this->options['size'] ?? 80), 'size');

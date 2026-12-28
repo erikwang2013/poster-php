@@ -28,7 +28,7 @@ poster-php একটি PHP ইমেজ টুলকিট — মাত্র 
 
 ```
 poster-php/
-├── src/                        # কোর কোড: 69টি PHP ফাইল / প্রায় 6689 লাইন
+├── src/                        # কোর কোড: 69টি PHP ফাইল / প্রায় 6799 লাইন
 │   ├── Captcha/                # ক্যাপচা মডিউল: ইন্টারফেস + অ্যাবস্ট্রাক্ট বেস + 3টি বাস্তবায়ন + ফ্যাক্টরি + ম্যানেজার
 │   │                           #   + RateLimiter (রেট লিমিট) / TrajectoryVerifier (ট্রাজেক্টরি যাচাই)
 │   ├── Poster/                 # পোস্টার মডিউল (Elements/ElementRegistry.php এলিমেন্ট রেজিস্ট্রির একক জায়গা)
@@ -874,7 +874,7 @@ return [
 | `captcha.rate_limit` | `{max:30,window:60}` | সেশন/অ্যাকাউন্ট-স্তরের উইন্ডো রেট লিমিট; পরিচয় ডিফল্টে session_id, সেশন না থাকলে ক্লায়েন্ট IP |
 | `captcha.trajectory` | `{enabled:false,…}` | ট্রাজেক্টরি যাচাই (ডিফল্টে বন্ধ) |
 | `captcha.cache.pool` | `null` | PSR-16 পুল অবজেক্ট (`storage=cache` হলে ব্যবহৃত), রানটাইমে `StorageFactory::setPsr16Pool()`-ও চলে |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Laravel অ্যাডাপ্টার: ছবির এন্ডপয়েন্ট `GET {path}/{key}` রেজিস্টার করে, সোজা PNG রিটার্ন করে |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Laravel অ্যাডাপ্টার: ছবির এন্ডপয়েন্ট `GET {path}` রেজিস্টার করে, সোজা PNG রিটার্ন করে |
 
 ## ওপেন সোর্স সহজ নয়, সমর্থন স্বাগতম
 

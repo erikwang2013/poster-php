@@ -56,6 +56,21 @@ class EmoticonElementTest extends TestCase
         (new EmoticonElement(['text' => 'x', 'font' => '/no/such/font.ttf']))->render($canvas);
     }
 
+    /** 回归：数组类型 expression/text 与非法 font/color 不触发 TypeError */
+    public function testMalformedOptionsDoNotTypeError(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->never())->method('text');
+        (new EmoticonElement(['expression' => ['happy'], 'text' => ['x']]))->render($canvas);
+
+        $canvas2 = $this->createMock(ImageDriverInterface::class);
+        $canvas2->expects($this->once())->method('text')->with(
+            'hi', 0, 0,
+            $this->callback(fn(array $o) => $o['color'] === '#333333' && !isset($o['font']))
+        );
+        (new EmoticonElement(['text' => 'hi', 'font' => ['bad'], 'color' => ['bad']]))->render($canvas2);
+    }
+
     /** 验证 resolve() 替换 text 占位符 */
     public function testResolveReplacesTextPlaceholder(): void
     {

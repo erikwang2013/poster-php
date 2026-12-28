@@ -15,6 +15,7 @@ class TextElement extends AbstractElement
     public function render(ImageDriverInterface $canvas): void
     {
         $text = $this->options['text'] ?? $this->options['content'] ?? '';
+        $text = is_scalar($text) ? (string) $text : '';
         $canvas->text($text, intval($this->options['x'] ?? 0), intval($this->options['y'] ?? 0), $this->options);
     }
 

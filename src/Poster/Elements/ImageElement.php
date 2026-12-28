@@ -14,7 +14,9 @@ class ImageElement extends AbstractElement
 
     public function render(ImageDriverInterface $canvas): void
     {
-        $img = $this->loadImage($this->options['src'] ?? '');
+        $src = $this->options['src'] ?? '';
+        if (!is_string($src)) return;
+        $img = $this->loadImage($src);
         if ($img === null) return;
 
         // 尺寸兜底：<=0 的 width/height 会让 imagecopyresampled 静默什么都不画

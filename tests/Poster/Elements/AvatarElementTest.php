@@ -147,6 +147,14 @@ class AvatarElementTest extends TestCase
         }
     }
 
+    /** 回归：非字符串 src 直接跳过，不触发 loadImage 的 TypeError */
+    public function testNonStringSrcRendersNothing(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->never())->method('image');
+        (new AvatarElement(['src' => ['/tmp/x.png']]))->render($canvas);
+    }
+
     /** 验证 resolve() 替换 src 占位符 */
     public function testResolveReplacesSrcPlaceholder(): void
     {

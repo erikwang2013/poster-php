@@ -68,6 +68,29 @@ class IconElementTest extends TestCase
         }
     }
 
+    /** 回归：超长十六进制 codepoint（hexdec 溢出为 float）不触发 mb_chr TypeError，直接不渲染 */
+    public function testOverflowCodepointRendersNothing(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->never())->method('text');
+        (new IconElement(['codepoint' => str_repeat('F', 30)]))->render($canvas);
+    }
+
+    /** 回归：非标量 icon/codepoint/color 与非字符串 font 不抛 TypeError */
+    public function testMalformedOptionsDoNotTypeError(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->never())->method('text');
+        (new IconElement(['icon' => ['heart'], 'codepoint' => ['F004']]))->render($canvas);
+
+        $canvas2 = $this->createMock(ImageDriverInterface::class);
+        $canvas2->expects($this->once())->method('text')->with(
+            '[heart]', 0, 0,
+            $this->callback(fn(array $o) => $o['color'] === '#333333' && !isset($o['font']))
+        );
+        (new IconElement(['icon' => 'heart', 'font' => ['bad'], 'color' => ['bad']]))->render($canvas2);
+    }
+
     /** 验证 resolve() 替换 icon / codepoint / color 占位符 */
     public function testResolveReplacesIconPlaceholders(): void
     {

@@ -28,7 +28,7 @@ poster-php एक PHP इमेज टूलकिट है, जो सिर�
 
 ```
 poster-php/
-├── src/                        # कोर कोड: 69 PHP फ़ाइलें / लगभग 6689 लाइनें
+├── src/                        # कोर कोड: 69 PHP फ़ाइलें / लगभग 6799 लाइनें
 │   ├── Captcha/                # कैप्चा मॉड्यूल: इंटरफ़ेस + एब्सट्रैक्ट बेस क्लास + 3 इम्प्लीमेंटेशन + फ़ैक्टरी + मैनेजर
 │   │                           #   + RateLimiter (रेट लिमिट) / TrajectoryVerifier (ट्रैजेक्टरी जाँच)
 │   ├── Poster/                 # पोस्टर मॉड्यूल (Elements/ElementRegistry.php एलिमेंट की सिंगल-पॉइंट रजिस्ट्री)
@@ -874,7 +874,7 @@ return [
 | `captcha.rate_limit` | `{max:30,window:60}` | सेशन/अकाउंट स्तर की विंडो लिमिट; पहचान डिफ़ॉल्ट रूप से session_id से, सेशन न होने पर क्लाइंट IP से ली जाती है |
 | `captcha.trajectory` | `{enabled:false,…}` | व्यवहार ट्रैजेक्टरी जाँच (डिफ़ॉल्ट बंद) |
 | `captcha.cache.pool` | `null` | PSR-16 पूल ऑब्जेक्ट (`storage=cache` पर उपयोग), या रनटाइम पर `StorageFactory::setPsr16Pool()` |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Laravel अडैप्टर: इमेज एंडपॉइंट `GET {path}/{key}` रजिस्टर करता है, जो सीधे PNG लौटाता है |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Laravel अडैप्टर: इमेज एंडपॉइंट `GET {path}` रजिस्टर करता है, जो सीधे PNG लौटाता है |
 
 ## ओपन सोर्स आसान नहीं है, आपका साथ चाहिए
 

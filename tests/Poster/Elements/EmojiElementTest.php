@@ -87,6 +87,26 @@ class EmojiElementTest extends TestCase
         }
     }
 
+    /** 回归：hexdec 溢出为 float 的 codepoint 与非法类型 codepoint 不触发 mb_chr TypeError */
+    public function testOverflowAndMalformedCodepointDoNotTypeError(): void
+    {
+        foreach ([str_repeat('F', 30), ['1F600'], 1.5, true] as $cp) {
+            $canvas = $this->createMock(ImageDriverInterface::class);
+            $canvas->expects($this->never())->method('text');
+            (new EmojiElement(['codepoint' => $cp]))->render($canvas);
+        }
+        $canvas2 = $this->createMock(ImageDriverInterface::class);
+        $canvas2->expects($this->never())->method('text');
+        (new EmojiElement(['emoji' => ['😀']]))->render($canvas2);
+
+        $canvas3 = $this->createMock(ImageDriverInterface::class);
+        $canvas3->expects($this->once())->method('text')->with(
+            '😀', 0, 0,
+            $this->callback(fn(array $o) => $o['color'] === '#000000')
+        );
+        (new EmojiElement(['emoji' => '😀', 'font' => ['bad'], 'color' => ['bad']]))->render($canvas3);
+    }
+
     /** 验证 resolve() 替换 emoji 占位符 */
     public function testResolveReplacesEmojiPlaceholder(): void
     {

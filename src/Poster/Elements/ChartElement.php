@@ -56,6 +56,8 @@ class ChartElement extends AbstractElement
         if (!is_array($data)) {
             $data = [];
         }
+        // 关联数组（['Jan' => 10, ...]）的字符串键会让 drawBar/drawLineChart 的 $data[$i] 取空
+        $data = array_values($data);
         // 数据点上限：模板数据可远程提供，避免一次渲染绘制无上限的点/标签
         if (count($data) > 1000) {
             throw new InvalidArgumentException('Chart data too large: ' . count($data) . ' points (max 1000)');
@@ -76,13 +78,22 @@ class ChartElement extends AbstractElement
     private function palette(): array
     {
         $colors = $this->options['colors'] ?? null;
-        return is_array($colors) && $colors !== [] ? array_values($colors) : self::DEFAULT_COLORS;
+        if (is_array($colors)) {
+            $colors = array_values(array_filter($colors, 'is_string'));
+        }
+        return is_array($colors) && $colors !== [] ? $colors : self::DEFAULT_COLORS;
+    }
+
+    /** padding 非负且不超过短边 1/4，避免图表高度/宽度算成负数 */
+    private function padding(int $w, int $h): int
+    {
+        return max(0, min(intval($this->options['padding'] ?? 40), intdiv(min($w, $h), 4)));
     }
 
     private function drawBar(ImageDriverInterface $canvas, array $data, int $x, int $y, int $w, int $h): void
     {
         $colors  = $this->palette();
-        $padding = intval($this->options['padding'] ?? 40);
+        $padding = $this->padding($w, $h);
         $count   = count($data);
         if ($count === 0) return;
 
@@ -124,7 +135,7 @@ class ChartElement extends AbstractElement
     {
         $colors  = $this->palette();
         $lineColor = $colors[0];
-        $padding = intval($this->options['padding'] ?? 40);
+        $padding = $this->padding($w, $h);
         $count   = count($data);
         if ($count < 2) return;
 
@@ -178,6 +189,7 @@ class ChartElement extends AbstractElement
         $cx     = $x + intval($w / 2);
         $cy     = $y + intval($h / 2);
         $radius = intval(min($w, $h) / 2) - 10;
+        if ($radius < 1) return;
         $start  = -90;
 
         $assigned = 0;

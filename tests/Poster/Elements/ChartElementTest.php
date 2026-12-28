@@ -196,6 +196,45 @@ class ChartElementTest extends TestCase
         }
     }
 
+    /** 回归：关联数组 data 的字符串键不应让 bar/line/pie 漏画或取空值 */
+    public function testAssociativeDataKeysAreRendered(): void
+    {
+        foreach (['bar' => 'rectangle', 'line' => 'ellipse', 'pie' => 'filledArc'] as $type => $method) {
+            $canvas = $this->createMock(ImageDriverInterface::class);
+            $canvas->expects($this->exactly(2))->method($method);
+            (new ChartElement(['type' => $type, 'data' => ['A' => 10, 'B' => 20]]))->render($canvas);
+        }
+    }
+
+    /** 回归：colors 混入非字符串项时被过滤，避免驱动收到数组颜色抛错 */
+    public function testNonStringColorsAreFiltered(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $colors = [];
+        $canvas->expects($this->exactly(2))->method('rectangle')->with(
+            $this->anything(), $this->anything(), $this->anything(), $this->anything(),
+            $this->callback(function (array $o) use (&$colors) {
+                $colors[] = $o['color'];
+                return true;
+            })
+        );
+        (new ChartElement(['type' => 'bar', 'data' => [1, 2], 'colors' => [['bad'], '#123456']]))->render($canvas);
+        $this->assertSame(['#123456', '#123456'], $colors);
+    }
+
+    /** 回归：padding 超过画布尺寸时钳制，不产生负数尺寸；极小 pie 半径直接跳过 */
+    public function testOversizedPaddingIsClampedAndTinyPieSkipsArc(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->exactly(2))->method('rectangle');
+        (new ChartElement(['type' => 'bar', 'data' => [1, 2], 'width' => 100, 'height' => 80, 'padding' => 500]))
+            ->render($canvas);
+
+        $pie = $this->createMock(ImageDriverInterface::class);
+        $pie->expects($this->never())->method('filledArc');
+        (new ChartElement(['type' => 'pie', 'data' => [1, 2], 'width' => 10, 'height' => 10]))->render($pie);
+    }
+
     /** 验证 resolve() 递归替换 data 里的 label 等占位符 */
     public function testResolveRecursesIntoData(): void
     {

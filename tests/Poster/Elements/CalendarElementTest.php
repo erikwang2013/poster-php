@@ -86,6 +86,36 @@ class CalendarElementTest extends TestCase
         $this->assertSame(11, $custom['#123456'] ?? 0);
     }
 
+    /** 回归：非数组 highlights、非标量 title、非字符串 highlight bg/text 不触发 TypeError */
+    public function testMalformedOptionsDoNotTypeError(): void
+    {
+        $canvas = $this->createMock(ImageDriverInterface::class);
+        $canvas->expects($this->atLeastOnce())->method('text');
+        $canvas->expects($this->atLeastOnce())->method('rectangle');
+        (new CalendarElement([
+            'year' => 2026, 'month' => 5, 'title' => ['bad'], 'highlights' => 'bad',
+        ]))->render($canvas);
+
+        $canvas2 = $this->createMock(ImageDriverInterface::class);
+        $canvas2->expects($this->atLeastOnce())->method('text')->with(
+            $this->isType('string'), $this->anything(), $this->anything(), $this->anything()
+        );
+        $canvas2->expects($this->atLeastOnce())->method('rectangle');
+        (new CalendarElement([
+            'year' => 2026, 'month' => 5,
+            'highlights' => ['2026-05-16' => ['text' => ['bad'], 'bg' => ['bad']]],
+        ]))->render($canvas2);
+    }
+
+    /** 回归：cellSize <= 0 抛 InvalidArgumentException 而不是画畸形月历 */
+    public function testNonPositiveCellSizeThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('cellSize');
+        (new CalendarElement(['year' => 2026, 'month' => 5, 'cellSize' => 0]))
+            ->render($this->createMock(ImageDriverInterface::class));
+    }
+
     /** 验证 resolve() 替换 title 与 highlights 文案占位符 */
     public function testResolveReplacesTitleAndHighlights(): void
     {

@@ -28,7 +28,7 @@ poster-php est une boîte à outils d'images PHP qui fait deux choses, et les fa
 
 ```
 poster-php/
-├── src/                        # code cœur : 69 fichiers PHP / env. 6689 lignes
+├── src/                        # code cœur : 69 fichiers PHP / env. 6799 lignes
 │   ├── Captcha/                # module captcha : interface + classe abstraite + 3 implémentations + factory + manager
 │   │                           #   + RateLimiter (limitation de débit) / TrajectoryVerifier (contrôle de trajectoire)
 │   ├── Poster/                 # module affiche (Elements/ElementRegistry.php = registre unique des éléments)
@@ -874,7 +874,7 @@ Principales options :
 | `captcha.rate_limit` | `{max:30,window:60}` | Limitation à fenêtre par session/compte ; l'identité vient de session_id, ou de l'IP client sans session |
 | `captcha.trajectory` | `{enabled:false,…}` | Contrôle de trajectoire (désactivé par défaut) |
 | `captcha.cache.pool` | `null` | Objet pool PSR-16 (utilisé quand `storage=cache`), ou `StorageFactory::setPsr16Pool()` à l'exécution |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Adaptateur Laravel : enregistre l'endpoint image `GET {path}/{key}` qui renvoie directement le PNG |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Adaptateur Laravel : enregistre l'endpoint image `GET {path}` qui renvoie directement le PNG |
 
 ## L'open source n'est pas facile, votre soutien est bienvenu
 

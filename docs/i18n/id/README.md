@@ -28,7 +28,7 @@ poster-php adalah toolkit gambar PHP yang hanya mengerjakan dua hal, dan mengerj
 
 ```
 poster-php/
-├── src/                        # kode inti: 69 file PHP / sekitar 6689 baris
+├── src/                        # kode inti: 69 file PHP / sekitar 6799 baris
 │   ├── Captcha/                # modul captcha: antarmuka + kelas abstrak + 3 implementasi + factory + manager
 │   │                           #   + RateLimiter (pembatasan) / TrajectoryVerifier (verifikasi jejak)
 │   ├── Poster/                 # modul poster (Elements/ElementRegistry.php sebagai registri elemen terpusat)
@@ -875,7 +875,7 @@ Item konfigurasi utama:
 | `captcha.rate_limit` | `{max:30,window:60}` | Pembatasan jendela per sesi/akun; identitas default diambil dari session_id, bila tidak ada sesi diambil dari IP klien |
 | `captcha.trajectory` | `{enabled:false,…}` | Verifikasi jejak perilaku (default nonaktif) |
 | `captcha.cache.pool` | `null` | Objek pool PSR-16 (dipakai saat `storage=cache`), bisa juga diatur saat runtime lewat `StorageFactory::setPsr16Pool()` |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Adapter Laravel: mendaftarkan endpoint gambar `GET {path}/{key}` yang langsung mengembalikan PNG |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Adapter Laravel: mendaftarkan endpoint gambar `GET {path}` yang langsung mengembalikan PNG |
 
 ## Dukungan untuk Proyek Ini
 

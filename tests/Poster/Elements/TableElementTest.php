@@ -129,7 +129,7 @@ class TableElementTest extends TestCase
         $this->assertSame([['商品A', '¥99'], ['B', 2]], $arr['rows']);
     }
 
-    /** 验证非数组的 columns/alignments/rowBg 与非数组行都抛 InvalidArgumentException，不落进 GD/array_sum */
+    /** 验证非数组的 columns/alignments/rowBg、非数值 width 与非数组行都抛 InvalidArgumentException */
     public function testMalformedOptionsThrowInvalidArgumentException(): void
     {
         $cases = [
@@ -137,6 +137,8 @@ class TableElementTest extends TestCase
             'alignments' => ['alignments' => 'center'],
             'rowBg'      => ['rowBg' => '#FFFFFF'],
             'row'        => ['rows' => ['not-an-array']],
+            'width'      => ['width' => 'wide'],
+            'width<=0'   => ['width' => -10],
         ];
         foreach ($cases as $label => $extra) {
             try {

@@ -28,7 +28,7 @@ poster-php ist ein PHP-Bild-Toolkit, das genau zwei Dinge tut — und zwar gut g
 
 ```
 poster-php/
-├── src/                        # Kerncode: 69 PHP-Dateien / ca. 6689 Zeilen
+├── src/                        # Kerncode: 69 PHP-Dateien / ca. 6799 Zeilen
 │   ├── Captcha/                # Captcha-Modul: Interface + abstrakte Basisklasse + 3 Implementierungen + Factory + Manager
 │   │                           #   + RateLimiter (Limitierung) / TrajectoryVerifier (Trajektorien-Prüfung)
 │   ├── Poster/                 # Poster-Modul (Elements/ElementRegistry.php als zentrale Element-Registry)
@@ -874,7 +874,7 @@ Wichtige Optionen:
 | `captcha.rate_limit` | `{max:30,window:60}` | Fenster-Limitierung je Sitzung/Konto; als Identität dient standardmäßig die session_id, ohne Sitzung die Client-IP |
 | `captcha.trajectory` | `{enabled:false,…}` | Trajektorien-Prüfung (standardmäßig aus) |
 | `captcha.cache.pool` | `null` | PSR-16-Pool-Objekt (bei `storage=cache`), alternativ zur Laufzeit `StorageFactory::setPsr16Pool()` |
-| `captcha.route` | `{enabled:false,path:'/captcha'}` | Laravel-Adapter: registriert den Bild-Endpunkt `GET {path}/{key}`, der direkt PNG liefert |
+| `captcha.route` | `{enabled:false,path:'/captcha/{key}'}` | Laravel-Adapter: registriert den Bild-Endpunkt `GET {path}`, der direkt PNG liefert |
 
 ## Open Source ist nicht einfach — Unterstützung willkommen
 

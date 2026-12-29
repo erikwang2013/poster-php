@@ -18,7 +18,7 @@ poster-php é um kit de ferramentas de imagem em PHP que faz apenas duas coisas 
 |------|------|
 | **Captcha** | Três verificações humanas (clique / rotação / deslizar) mais seleção aleatória; imagens e respostas geradas em PHP puro, sem depender de serviços de terceiros |
 | **Geração de pôsteres** | API Builder encadeada, com 14 elementos cobrindo texto, imagem, QR Code, tabela, gráfico, calendário e outras necessidades de layout |
-| **Agnóstico de framework** | O núcleo depende apenas de PHP ≥ 8.0 + GD; pode ser usado como um pacote Composer comum, sem framework |
+| **Agnóstico de framework** | O núcleo depende apenas de PHP 8.0–8.6 + GD; pode ser usado como um pacote Composer comum, sem framework |
 | **Pronto para usar** | 3 funções auxiliares globais + 6 adaptadores de framework (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **Substituível** | Driver de imagem (GD / ImageMagick) e backend de armazenamento (File / Session / Redis) são implementações de interface, trocáveis conforme a necessidade |
 
@@ -28,7 +28,7 @@ poster-php é um kit de ferramentas de imagem em PHP que faz apenas duas coisas 
 
 ```
 poster-php/
-├── src/                        # Código principal: 69 arquivos PHP / ~6806 linhas
+├── src/                        # Código principal: 69 arquivos PHP / ~6799 linhas
 │   ├── Captcha/                # Módulo captcha: interface + classe base abstrata + 3 implementações + factory + manager
 │   │                           #   + RateLimiter (limite de taxa) / TrajectoryVerifier (trajetória)
 │   ├── Poster/                 # Módulo pôster (Elements/ElementRegistry.php é o registro único de elementos)
@@ -113,7 +113,7 @@ API Builder encadeada, com suporte a 14 elementos:
 composer require erikwang2013/poster-php
 ```
 
-Requisitos do sistema: PHP >= 8.0, extensão GD.
+Requisitos do sistema: PHP 8.0–8.6 (composer >= 8.0), extensão GD. Todos os 593 testes PHPUnit passam em PHP 8.5.6 e 8.6.1.
 
 Extensões opcionais:
 - `ext-imagick`: driver de imagem ImageMagick (melhor desempenho, mais recursos)
@@ -782,13 +782,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+Registre em `app/service.php` (o ThinkPHP 8 também descobre via `extra.think.services`, `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+Ligações do contêiner: `poster.captcha` / `poster.builder` (facades: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`).
 
 ### Webman
 

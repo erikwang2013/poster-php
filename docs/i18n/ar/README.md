@@ -18,7 +18,7 @@ poster-php مجموعة أدوات PHP للصور تفعل شيئين فقط، �
 |------|------|
 | **التحقق** | ثلاث طرق للتحقق البشري (النقر / التدوير / السحب) مع تبديل عشوائي؛ توليد الصور والأجوبة بـ PHP خالص دون خدمات خارجية |
 | **توليد الملصقات** | واجهة Builder متسلسلة، و14 نوعًا من العناصر تغطي النصوص والصور ورموز QR والجداول والمخططات والتقويم وغيرها |
-| **مستقل عن الأطر** | تعتمد النواة على PHP ≥ 8.0 + GD فقط، وتُستخدم كحزمة Composer عادية بلا أي إطار |
+| **مستقل عن الأطر** | تعتمد النواة على PHP 8.0–8.6 + GD فقط، وتُستخدم كحزمة Composer عادية بلا أي إطار |
 | **جاهز للاستخدام** | 3 دوال مساعدة عامة + 6 محوّلات أطر (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **قابل للاستبدال** | مشغّل الصور (GD / ImageMagick) ومخزن البيانات (File / Session / Redis) تطبيقاتٌ لواجهات، تُستبدل حسب الحاجة |
 
@@ -28,7 +28,7 @@ poster-php مجموعة أدوات PHP للصور تفعل شيئين فقط، �
 
 ```
 poster-php/
-├── src/                        # الكود الأساسي: 69 ملف PHP / نحو 6806 سطرًا
+├── src/                        # الكود الأساسي: 69 ملف PHP / نحو 6799 سطرًا
 │   ├── Captcha/                # وحدة التحقق: واجهة + صنف أساسي مجرّد + 3 تطبيقات + مصنع + مدير
 │   │                           #   + RateLimiter (تحديد المعدل) / TrajectoryVerifier (التحقق من المسار)
 │   ├── Poster/                 # وحدة الملصق (Elements/ElementRegistry.php سجل التسجيل الموحّد للعناصر)
@@ -113,7 +113,7 @@ poster-php/
 composer require erikwang2013/poster-php
 ```
 
-متطلبات النظام: PHP >= 8.0، وإضافة GD.
+متطلبات النظام: PHP 8.0–8.6 (composer >= 8.0)، وإضافة GD. جميع اختبارات PHPUnit البالغة 593 تنجح على PHP 8.5.6 و 8.6.1.
 
 إضافات اختيارية:
 - `ext-imagick`: مشغّل صور ImageMagick (أداء أفضل وإمكانات أوسع)
@@ -781,13 +781,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+سجّل في `app/service.php` (يكتشف ThinkPHP 8 الخدمات تلقائيًا عبر `extra.think.services` بعد `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+ارتباطات الحاوية: `poster.captcha` / `poster.builder` (واجهات Facade: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`).
 
 ### Webman
 

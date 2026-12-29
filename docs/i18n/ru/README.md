@@ -18,7 +18,7 @@ poster-php — это набор инструментов для работы с
 |------|------|
 | **Капча** | Три способа проверки на человека — клик / поворот / слайдер — плюс случайный выбор; изображение и ответ генерируются на чистом PHP, без сторонних сервисов |
 | **Генерация постеров** | Цепочный Builder API: 14 типов элементов закрывают вёрстку текста, изображений, QR-кодов, таблиц, диаграмм, календаря и многого другого |
-| **Без привязки к фреймворку** | Ядру нужны только PHP ≥ 8.0 + GD; пакет используется как обычный Composer-пакет, фреймворк не требуется |
+| **Без привязки к фреймворку** | Ядру нужны только PHP 8.0–8.6 + GD; пакет используется как обычный Composer-пакет, фреймворк не требуется |
 | **Готово к работе** | 3 глобальные функции-хелпера + 6 адаптеров фреймворков (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **Заменяемость** | Драйвер изображений (GD / ImageMagick) и хранилище (File / Session / Redis) — это реализации интерфейсов, заменяются по необходимости |
 
@@ -28,7 +28,7 @@ poster-php — это набор инструментов для работы с
 
 ```
 poster-php/
-├── src/                        # Ядро: 69 PHP-файлов / около 6806 строк
+├── src/                        # Ядро: 69 PHP-файлов / около 6799 строк
 │   ├── Captcha/                # Модуль капчи: интерфейс + абстрактный базовый класс + 3 реализации + фабрика + менеджер
 │   │                           #   + RateLimiter (лимиты) / TrajectoryVerifier (проверка траектории)
 │   ├── Poster/                 # Модуль постеров (Elements/ElementRegistry.php — единый реестр элементов)
@@ -113,7 +113,7 @@ poster-php/
 composer require erikwang2013/poster-php
 ```
 
-Требования к системе: PHP >= 8.0, расширение GD.
+Требования к системе: PHP 8.0–8.6 (composer >= 8.0), расширение GD. Все 593 теста PHPUnit проходят на PHP 8.5.6 и 8.6.1.
 
 Необязательные расширения:
 - `ext-imagick`: драйвер изображений ImageMagick (быстрее и функциональнее)
@@ -781,13 +781,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+Зарегистрируйте в `app/service.php` (ThinkPHP 8 также поддерживает автопоиск через `extra.think.services`, `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+Привязки контейнера: `poster.captcha` / `poster.builder` (фасады: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`).
 
 ### Webman
 

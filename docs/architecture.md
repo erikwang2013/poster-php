@@ -26,7 +26,7 @@ graph TB
     end
 
     subgraph "Foundation 基础层"
-        PHP["PHP 8.0+<br/>ext-gd / ext-mbstring"]
+        PHP["PHP 8.0–8.6<br/>ext-gd / ext-mbstring"]
         OPTIONAL["Optional 可选<br/>ext-imagick / ext-redis"]
     end
 

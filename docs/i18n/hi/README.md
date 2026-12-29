@@ -18,7 +18,7 @@ poster-php एक PHP इमेज टूलकिट है, जो सिर�
 |------|------|
 | **कैप्चा** | क्लिक / रोटेट / स्लाइडर तीन मानव-सत्यापन + रैंडम स्विच; शुद्ध PHP में इमेज और उत्तर बनते हैं, किसी थर्ड-पार्टी सेवा पर निर्भरता नहीं |
 | **पोस्टर जनरेशन** | चेन बिल्डर API, 14 एलिमेंट — टेक्स्ट, इमेज, QR कोड, टेबल, चार्ट, कैलेंडर जैसी सभी लेआउट ज़रूरतें |
-| **फ़्रेमवर्क-स्वतंत्र** | कोर को केवल PHP ≥ 8.0 + GD चाहिए; सामान्य Composer पैकेज की तरह बिना फ़्रेमवर्क भी उपयोग करें |
+| **फ़्रेमवर्क-स्वतंत्र** | कोर को केवल PHP 8.0–8.6 + GD चाहिए; सामान्य Composer पैकेज की तरह बिना फ़्रेमवर्क भी उपयोग करें |
 | **तुरंत उपयोग** | 3 ग्लोबल हेल्पर फ़ंक्शन + 6 फ़्रेमवर्क अडैप्टर (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **बदलने योग्य** | इमेज ड्राइवर (GD / ImageMagick) और स्टोरेज बैकएंड (File / Session / Redis) इंटरफ़ेस इम्प्लीमेंटेशन हैं, ज़रूरत के अनुसार बदलें |
 
@@ -28,7 +28,7 @@ poster-php एक PHP इमेज टूलकिट है, जो सिर�
 
 ```
 poster-php/
-├── src/                        # कोर कोड: 69 PHP फ़ाइलें / लगभग 6806 लाइनें
+├── src/                        # कोर कोड: 69 PHP फ़ाइलें / लगभग 6799 लाइनें
 │   ├── Captcha/                # कैप्चा मॉड्यूल: इंटरफ़ेस + एब्सट्रैक्ट बेस क्लास + 3 इम्प्लीमेंटेशन + फ़ैक्टरी + मैनेजर
 │   │                           #   + RateLimiter (रेट लिमिट) / TrajectoryVerifier (ट्रैजेक्टरी जाँच)
 │   ├── Poster/                 # पोस्टर मॉड्यूल (Elements/ElementRegistry.php एलिमेंट की सिंगल-पॉइंट रजिस्ट्री)
@@ -113,7 +113,7 @@ poster-php/
 composer require erikwang2013/poster-php
 ```
 
-सिस्टम आवश्यकताएँ: PHP >= 8.0, GD एक्सटेंशन।
+सिस्टम आवश्यकताएँ: PHP 8.0–8.6 (composer >= 8.0), GD एक्सटेंशन। सभी 593 PHPUnit टेस्ट PHP 8.5.6 और 8.6.1 पर पास होते हैं।
 
 वैकल्पिक एक्सटेंशन:
 - `ext-imagick`: ImageMagick इमेज ड्राइवर (बेहतर परफ़ॉर्मेंस, ज़्यादा फ़ीचर)
@@ -781,13 +781,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+`app/service.php` में रजिस्टर करें (ThinkPHP 8 `extra.think.services` से स्वतः खोज भी करता है, `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+कंटेनर बाइंडिंग: `poster.captcha` / `poster.builder` (Facade: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`)।
 
 ### Webman
 

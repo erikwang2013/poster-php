@@ -18,7 +18,7 @@ poster-php は PHP の画像ツールキットです。やることは 2 つだ�
 |------|------|
 | **CAPTCHA** | クリック / 回転 / スライダーの 3 種類の人間検証 + ランダム切替。画像と答えを純 PHP で生成し、サードパーティサービスに依存しない |
 | **ポスター生成** | メソッドチェーン式 Builder API。14 種類の要素で文字・画像・QR コード・表・グラフ・カレンダーなどのレイアウト要件をカバー |
-| **フレームワーク非依存** | コアが依存するのは PHP ≥ 8.0 + GD のみ。通常の Composer パッケージとしてフレームワークなしで使える |
+| **フレームワーク非依存** | コアが依存するのは PHP 8.0–8.6 + GD のみ。通常の Composer パッケージとしてフレームワークなしで使える |
 | **すぐに使える** | 3 つのグローバルヘルパー関数 + 6 種類のフレームワークアダプタ（Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3） |
 | **差し替え可能** | 画像ドライバ（GD / ImageMagick）とストレージバックエンド（File / Session / Redis）はいずれもインターフェース実装で、必要に応じて差し替えられる |
 
@@ -28,7 +28,7 @@ poster-php は PHP の画像ツールキットです。やることは 2 つだ�
 
 ```
 poster-php/
-├── src/                        # コアコード：69 個の PHP ファイル / 約 6806 行
+├── src/                        # コアコード：69 個の PHP ファイル / 約 6799 行
 │   ├── Captcha/                # CAPTCHA モジュール：インターフェース + 抽象基底クラス + 3 実装 + ファクトリ + マネージャ
 │   │                           #   + RateLimiter（レート制限）/ TrajectoryVerifier（軌跡検証）
 │   ├── Poster/                 # ポスターモジュール（Elements/ElementRegistry.php が要素の単一登録先）
@@ -113,7 +113,7 @@ CAPTCHA 検証 1 回（作成 → 生成 → 保存 → 配信 → 検証 → �
 composer require erikwang2013/poster-php
 ```
 
-動作要件：PHP >= 8.0、GD 拡張。
+動作要件：PHP 8.0–8.6（composer >= 8.0）、GD 拡張。PHPUnit 593 テストは PHP 8.5.6 と 8.6.1 で全て通過。
 
 オプション拡張：
 - `ext-imagick`：ImageMagick 画像ドライバ（性能が高く、機能も豊富）
@@ -781,13 +781,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+`app/service.php` に登録（ThinkPHP 8 は `extra.think.services` による自動検出にも対応、`php think service:discover`）：
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+コンテナバインディング：`poster.captcha` / `poster.builder`（Facade：`Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`）。
 
 ### Webman
 

@@ -18,7 +18,7 @@ poster-php est une boîte à outils d'images PHP qui fait deux choses, et les fa
 |------|------|
 | **Captcha** | Trois vérifications humaines (clic / rotation / curseur) + tirage aléatoire, images et réponses générées en PHP pur, sans service tiers |
 | **Génération d'affiches** | API Builder fluide, 14 types d'éléments couvrant texte, images, QR code, tableaux, graphiques, calendriers et autres besoins de mise en page |
-| **Agnostique** | Le cœur ne dépend que de PHP ≥ 8.0 + GD ; s'utilise comme un simple paquet Composer, sans framework |
+| **Agnostique** | Le cœur ne dépend que de PHP 8.0–8.6 + GD ; s'utilise comme un simple paquet Composer, sans framework |
 | **Prêt à l'emploi** | 3 fonctions globales + 6 adaptateurs de frameworks (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **Remplaçable** | Le pilote d'image (GD / ImageMagick) et le stockage (File / Session / Redis) sont des implémentations d'interface, à remplacer selon les besoins |
 
@@ -28,7 +28,7 @@ poster-php est une boîte à outils d'images PHP qui fait deux choses, et les fa
 
 ```
 poster-php/
-├── src/                        # code cœur : 69 fichiers PHP / env. 6806 lignes
+├── src/                        # code cœur : 69 fichiers PHP / env. 6799 lignes
 │   ├── Captcha/                # module captcha : interface + classe abstraite + 3 implémentations + factory + manager
 │   │                           #   + RateLimiter (limitation de débit) / TrajectoryVerifier (contrôle de trajectoire)
 │   ├── Poster/                 # module affiche (Elements/ElementRegistry.php = registre unique des éléments)
@@ -113,7 +113,7 @@ API Builder fluide, 14 types d'éléments :
 composer require erikwang2013/poster-php
 ```
 
-Prérequis : PHP >= 8.0, extension GD.
+Prérequis : PHP 8.0–8.6 (composer >= 8.0), extension GD. Les 593 tests PHPUnit passent sur PHP 8.5.6 et 8.6.1.
 
 Extensions optionnelles :
 - `ext-imagick` : pilote d'image ImageMagick (meilleures performances, fonctions plus complètes)
@@ -781,13 +781,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php` :
+À enregistrer dans `app/service.php` (ThinkPHP 8 découvre aussi via `extra.think.services`, `php think service:discover`) :
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+Liaisons du conteneur : `poster.captcha` / `poster.builder` (facades : `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`).
 
 ### Webman
 

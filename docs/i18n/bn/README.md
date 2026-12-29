@@ -18,7 +18,7 @@ poster-php একটি PHP ইমেজ টুলকিট — মাত্র 
 |------|------|
 | **ক্যাপচা** | ক্লিক / ঘোরান / স্লাইডার — তিন ধরনের মানব যাচাই + র্যান্ডম সুইচ, খাঁটি PHP-তে ছবি ও উত্তর তৈরি, তৃতীয় পক্ষের সার্ভিস ছাড়াই |
 | **পোস্টার তৈরি** | চেইনড Builder API, 14 ধরনের এলিমেন্ট — টেক্সট, ছবি, QR কোড, টেবিল, চার্ট, ক্যালেন্ডারসহ লেআউটের সব চাহিদা মেটায় |
-| **ফ্রেমওয়ার্ক-নিরপেক্ষ** | কোর নির্ভর করে শুধু PHP ≥ 8.0 + GD-এর উপর, সাধারণ Composer প্যাকেজ হিসেবে ব্যবহারযোগ্য, ফ্রেমওয়ার্ক ছাড়াই |
+| **ফ্রেমওয়ার্ক-নিরপেক্ষ** | কোর নির্ভর করে শুধু PHP 8.0–8.6 + GD-এর উপর, সাধারণ Composer প্যাকেজ হিসেবে ব্যবহারযোগ্য, ফ্রেমওয়ার্ক ছাড়াই |
 | **সরাসরি ব্যবহারযোগ্য** | 3টি গ্লোবাল হেল্পার ফাংশন + 6টি ফ্রেমওয়ার্ক অ্যাডাপ্টার (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **বদলানোযোগ্য** | ইমেজ ড্রাইভার (GD / ImageMagick) ও স্টোরেজ ব্যাকএন্ড (File / Session / Redis) — সবই ইন্টারফেসের বাস্তবায়ন, দরকারে বদলে নিন |
 
@@ -28,7 +28,7 @@ poster-php একটি PHP ইমেজ টুলকিট — মাত্র 
 
 ```
 poster-php/
-├── src/                        # কোর কোড: 69টি PHP ফাইল / প্রায় 6806 লাইন
+├── src/                        # কোর কোড: 69টি PHP ফাইল / প্রায় 6799 লাইন
 │   ├── Captcha/                # ক্যাপচা মডিউল: ইন্টারফেস + অ্যাবস্ট্রাক্ট বেস + 3টি বাস্তবায়ন + ফ্যাক্টরি + ম্যানেজার
 │   │                           #   + RateLimiter (রেট লিমিট) / TrajectoryVerifier (ট্রাজেক্টরি যাচাই)
 │   ├── Poster/                 # পোস্টার মডিউল (Elements/ElementRegistry.php এলিমেন্ট রেজিস্ট্রির একক জায়গা)
@@ -113,7 +113,7 @@ poster-php/
 composer require erikwang2013/poster-php
 ```
 
-সিস্টেমের প্রয়োজনীয়তা: PHP >= 8.0, GD এক্সটেনশন।
+সিস্টেমের প্রয়োজনীয়তা: PHP 8.0–8.6 (composer >= 8.0), GD এক্সটেনশন। সব 593টি PHPUnit টেস্ট PHP 8.5.6 ও 8.6.1-এ পাস করে।
 
 ঐচ্ছিক এক্সটেনশন:
 - `ext-imagick`: ImageMagick ইমেজ ড্রাইভার (দ্রুততর, বেশি ফিচার)
@@ -781,13 +781,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+`app/service.php`-এ রেজিস্টার করুন (ThinkPHP 8 `extra.think.services` দিয়ে স্বয়ংক্রিয়ভাবেও খুঁজে পায়, `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+কন্টেইনার বাইন্ডিং: `poster.captcha` / `poster.builder` (Facade: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`)।
 
 ### Webman
 

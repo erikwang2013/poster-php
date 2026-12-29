@@ -18,7 +18,7 @@ poster-php is a PHP image toolkit that does two things, and does them well:
 |------------|-------------|
 | **Captcha** | Click / rotate / slider human verification plus a random mode — images and answers generated in pure PHP, no third-party service |
 | **Poster generation** | Fluent Builder API with 14 element types covering text, images, QR codes, tables, charts and calendars |
-| **Framework-agnostic** | Core requires only PHP >= 8.0 + GD; use it as a plain Composer package |
+| **Framework-agnostic** | Core requires only PHP 8.0–8.6 + GD; use it as a plain Composer package |
 | **Batteries included** | 3 global helper functions + 6 framework adapters (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **Swappable** | Image drivers (GD / ImageMagick) and storage backends (File / Session / Redis) are interface implementations |
 
@@ -28,7 +28,7 @@ poster-php is a PHP image toolkit that does two things, and does them well:
 
 ```
 poster-php/
-├── src/                        # core: 69 PHP files / ~6806 lines
+├── src/                        # core: 69 PHP files / ~6799 lines
 │   ├── Captcha/                # captcha module: interface + abstract base + 3 impls + factory + manager
 │   ├── Poster/                 # poster module
 │   │   ├── PosterBuilder.php   # fluent builder, 14 addXxx() methods
@@ -112,7 +112,7 @@ Fluent Builder API, 14 element types:
 composer require erikwang2013/poster-php
 ```
 
-Requirements: PHP >= 8.0, GD extension.
+Requirements: PHP 8.0–8.6 (composer >= 8.0), GD extension. All 593 PHPUnit tests pass on PHP 8.5.6 and 8.6.1.
 
 Optional extensions:
 - `ext-imagick`: ImageMagick driver (better performance)
@@ -408,13 +408,17 @@ Poster::width(750)->height(1334)->background('#FFF')->save('poster.jpg');
 
 ### ThinkPHP
 
-Register services in `config/web.php`:
+Register in `app/service.php` (ThinkPHP 8 also auto-discovers via `extra.think.services` after `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+Container bindings: `poster.captcha` / `poster.builder` (facades: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`).
 
 ### Webman
 

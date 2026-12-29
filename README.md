@@ -20,7 +20,7 @@ poster-php 是一个 PHP 图像工具包，只做两件事，并且做到够用�
 |------|------|
 | **验证码** | 点击 / 旋转 / 滑块三种人机校验 + 随机切换，纯 PHP 生成图片与答案，不依赖第三方服务 |
 | **海报生成** | 链式 Builder API，14 种元素覆盖文字、图片、二维码、表格、图表、日历等排版需求 |
-| **框架无关** | 核心只依赖 PHP ≥ 8.0 + GD，可作为普通 Composer 包使用，无需框架 |
+| **框架无关** | 核心只依赖 PHP 8.0–8.6 + GD，可作为普通 Composer 包使用，无需框架 |
 | **开箱即用** | 3 个全局辅助函数 + 6 种框架适配（Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3） |
 | **可替换** | 图像驱动（GD / ImageMagick）、存储后端（File / Session / Redis）均为接口实现，按需替换 |
 
@@ -30,7 +30,7 @@ poster-php 是一个 PHP 图像工具包，只做两件事，并且做到够用�
 
 ```
 poster-php/
-├── src/                        # 核心代码：69 个 PHP 文件 / 约 6806 行
+├── src/                        # 核心代码：69 个 PHP 文件 / 约 6799 行
 │   ├── Captcha/                # 验证码模块：接口 + 抽象基类 + 3 种实现 + 工厂 + 管理器
 │   │                           #   + RateLimiter（限流）/ TrajectoryVerifier（轨迹校验）
 │   ├── Poster/                 # 海报模块（Elements/ElementRegistry.php 为元素单点注册表）
@@ -115,7 +115,7 @@ poster-php/
 composer require erikwang2013/poster-php
 ```
 
-系统要求：PHP >= 8.0，GD 扩展。
+系统要求：PHP 8.0–8.6（composer >= 8.0），GD 扩展。593 项 PHPUnit 测试在 PHP 8.5.6 与 8.6.1 上全部通过。
 
 可选扩展：
 - `ext-imagick`：ImageMagick 图像驱动（性能更好，功能更强）
@@ -783,13 +783,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+在 `app/service.php` 注册（ThinkPHP 8 也会通过 `extra.think.services` 自动发现，`php think service:discover` 后生效）：
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+容器绑定：`poster.captcha` / `poster.builder`（Facade：`Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`）。
 
 ### Webman
 

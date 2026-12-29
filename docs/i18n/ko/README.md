@@ -18,7 +18,7 @@ poster-php는 PHP 이미지 툴킷으로, 두 가지만 하고 그것을 충분�
 |------|------|
 | **캡차** | 클릭 / 회전 / 슬라이더 세 가지 사람 확인 + 랜덤 전환, 순수 PHP로 이미지와 정답을 생성하며 외부 서비스에 의존하지 않음 |
 | **포스터 생성** | 체이닝 Builder API, 14가지 요소로 텍스트·이미지·QR 코드·표·차트·캘린더 등 레이아웃 요구를 커버 |
-| **프레임워크 독립** | 코어는 PHP ≥ 8.0 + GD만 요구, 일반 Composer 패키지로 사용 가능하며 프레임워크가 필요 없음 |
+| **프레임워크 독립** | 코어는 PHP 8.0–8.6 + GD만 요구, 일반 Composer 패키지로 사용 가능하며 프레임워크가 필요 없음 |
 | **바로 사용** | 전역 헬퍼 함수 3개 + 프레임워크 어댑터 6종 (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **교체 가능** | 이미지 드라이버(GD / ImageMagick)와 스토리지 백엔드(File / Session / Redis)가 모두 인터페이스 구현체라 필요에 따라 교체 |
 
@@ -28,7 +28,7 @@ poster-php는 PHP 이미지 툴킷으로, 두 가지만 하고 그것을 충분�
 
 ```
 poster-php/
-├── src/                        # 코어 코드: PHP 파일 69개 / 약 6806줄
+├── src/                        # 코어 코드: PHP 파일 69개 / 약 6799줄
 │   ├── Captcha/                # 캡차 모듈: 인터페이스 + 추상 기반 클래스 + 구현 3종 + 팩토리 + 매니저
 │   │                           #   + RateLimiter(레이트 리밋) / TrajectoryVerifier(궤적 검증)
 │   ├── Poster/                 # 포스터 모듈 (Elements/ElementRegistry.php가 요소 단일 등록 지점)
@@ -113,7 +113,7 @@ poster-php/
 composer require erikwang2013/poster-php
 ```
 
-시스템 요구 사항: PHP >= 8.0, GD 확장.
+시스템 요구 사항: PHP 8.0–8.6 (composer >= 8.0), GD 확장. PHPUnit 593개 테스트가 PHP 8.5.6 및 8.6.1에서 통과합니다.
 
 선택 확장:
 - `ext-imagick`: ImageMagick 이미지 드라이버 (성능이 더 좋고 기능이 더 강력)
@@ -782,13 +782,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+`app/service.php`에 등록 (ThinkPHP 8은 `extra.think.services` 자동 검색도 지원, `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+컨테이너 바인딩: `poster.captcha` / `poster.builder` (Facade: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`).
 
 ### Webman
 

@@ -97,17 +97,17 @@
   <rect x="40" y="634" width="960" height="80" rx="16" fill="#F5FBF7" stroke="#96CEB4" stroke-width="1.5"/>
   <rect x="60" y="619" width="101.5" height="30" rx="15" fill="#96CEB4"/>
   <text x="110.75" y="639" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle">Fondations</text>
-  <rect x="64" y="660" width="95.5" height="34" rx="17" fill="#FFFFFF" stroke="#96CEB4" stroke-width="1"/>
-  <text x="111.75" y="681.5" font-size="12.5" fill="#2D3436" font-weight="600" text-anchor="middle">PHP ≥ 8.0</text>
-  <rect x="171.5" y="660" width="69.25" height="34" rx="17" fill="#FFFFFF" stroke="#96CEB4" stroke-width="1"/>
-  <text x="206.13" y="681.5" font-size="12.5" fill="#2D3436" font-weight="600" text-anchor="middle">ext-gd</text>
-  <rect x="252.75" y="660" width="110.5" height="34" rx="17" fill="#FFFFFF" stroke="#96CEB4" stroke-width="1"/>
-  <text x="308" y="681.5" font-size="12.5" fill="#2D3436" font-weight="600" text-anchor="middle">ext-mbstring</text>
-  <text x="383.25" y="682" font-size="11" fill="#7F8C8D">requis</text>
-  <rect x="459.25" y="660" width="172.38" height="34" rx="17" fill="#FFFFFF" stroke="#E1E8ED" stroke-width="1"/>
-  <text x="545.44" y="681.5" font-size="12.5" fill="#7F8C8D" text-anchor="middle">ext-imagick optionnel</text>
-  <rect x="643.63" y="660" width="158.63" height="34" rx="17" fill="#FFFFFF" stroke="#E1E8ED" stroke-width="1"/>
-  <text x="722.94" y="681.5" font-size="12.5" fill="#7F8C8D" text-anchor="middle">ext-redis optionnel</text>
+  <rect x="64" y="660" width="109.25" height="34" rx="17" fill="#FFFFFF" stroke="#96CEB4" stroke-width="1"/>
+  <text x="118.63" y="681.5" font-size="12.5" fill="#2D3436" font-weight="600" text-anchor="middle">PHP 8.0–8.6</text>
+  <rect x="185.25" y="660" width="69.25" height="34" rx="17" fill="#FFFFFF" stroke="#96CEB4" stroke-width="1"/>
+  <text x="219.88" y="681.5" font-size="12.5" fill="#2D3436" font-weight="600" text-anchor="middle">ext-gd</text>
+  <rect x="266.5" y="660" width="110.5" height="34" rx="17" fill="#FFFFFF" stroke="#96CEB4" stroke-width="1"/>
+  <text x="321.75" y="681.5" font-size="12.5" fill="#2D3436" font-weight="600" text-anchor="middle">ext-mbstring</text>
+  <text x="397" y="682" font-size="11" fill="#7F8C8D">requis</text>
+  <rect x="473" y="660" width="172.38" height="34" rx="17" fill="#FFFFFF" stroke="#E1E8ED" stroke-width="1"/>
+  <text x="559.19" y="681.5" font-size="12.5" fill="#7F8C8D" text-anchor="middle">ext-imagick optionnel</text>
+  <rect x="657.38" y="660" width="158.63" height="34" rx="17" fill="#FFFFFF" stroke="#E1E8ED" stroke-width="1"/>
+  <text x="736.69" y="681.5" font-size="12.5" fill="#7F8C8D" text-anchor="middle">ext-redis optionnel</text>
   <line x1="520" y1="246" x2="520" y2="294" stroke="#E1E8ED" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="532" y="275" font-size="11.5" fill="#7F8C8D">Appel</text>
   <line x1="520" y1="442" x2="520" y2="462" stroke="#E1E8ED" stroke-width="2" marker-end="url(#arrow)"/>

@@ -54,7 +54,7 @@
       ]
     ],
     "foundation": {
-      "required": ["PHP ≥ 8.0", "ext-gd", "ext-mbstring"],
+      "required": ["PHP 8.0–8.6", "ext-gd", "ext-mbstring"],
       "requiredLabel": "필수",
       "optional": ["ext-imagick 선택", "ext-redis 선택"]
     },

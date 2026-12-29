@@ -54,7 +54,7 @@
       ]
     ],
     "foundation": {
-      "required": ["PHP ≥ 8.0", "ext-gd", "ext-mbstring"],
+      "required": ["PHP 8.0–8.6", "ext-gd", "ext-mbstring"],
       "requiredLabel": "आवश्यक",
       "optional": ["ext-imagick वैकल्पिक", "ext-redis वैकल्पिक"]
     },

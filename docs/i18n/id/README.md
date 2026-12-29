@@ -18,7 +18,7 @@ poster-php adalah toolkit gambar PHP yang hanya mengerjakan dua hal, dan mengerj
 |------|------|
 | **Captcha** | Tiga verifikasi manusia (klik / putar / geser) plus mode acak; gambar dan jawaban dibuat murni dengan PHP, tanpa layanan pihak ketiga |
 | **Pembuatan poster** | API Builder berantai dengan 14 jenis elemen untuk kebutuhan tata letak teks, gambar, kode QR, tabel, diagram, kalender, dan lainnya |
-| **Tanpa ketergantungan framework** | Inti hanya butuh PHP ≥ 8.0 + GD, bisa dipakai sebagai paket Composer biasa tanpa framework |
+| **Tanpa ketergantungan framework** | Inti hanya butuh PHP 8.0–8.6 + GD, bisa dipakai sebagai paket Composer biasa tanpa framework |
 | **Siap pakai** | 3 fungsi helper global + 6 adapter framework (Laravel / ThinkPHP / Webman / Hyperf / Yii2 / Yii3) |
 | **Bisa ditukar** | Driver gambar (GD / ImageMagick) dan backend penyimpanan (File / Session / Redis) semuanya berupa implementasi antarmuka, tukar sesuai kebutuhan |
 
@@ -28,7 +28,7 @@ poster-php adalah toolkit gambar PHP yang hanya mengerjakan dua hal, dan mengerj
 
 ```
 poster-php/
-├── src/                        # kode inti: 69 file PHP / sekitar 6806 baris
+├── src/                        # kode inti: 69 file PHP / sekitar 6799 baris
 │   ├── Captcha/                # modul captcha: antarmuka + kelas abstrak + 3 implementasi + factory + manager
 │   │                           #   + RateLimiter (pembatasan) / TrajectoryVerifier (verifikasi jejak)
 │   ├── Poster/                 # modul poster (Elements/ElementRegistry.php sebagai registri elemen terpusat)
@@ -113,7 +113,7 @@ API Builder berantai dengan 14 jenis elemen:
 composer require erikwang2013/poster-php
 ```
 
-Persyaratan sistem: PHP >= 8.0, ekstensi GD.
+Persyaratan sistem: PHP 8.0–8.6 (composer >= 8.0), ekstensi GD. Semua 593 tes PHPUnit lolos di PHP 8.5.6 dan 8.6.1.
 
 Ekstensi opsional:
 - `ext-imagick`: driver gambar ImageMagick (performa lebih baik, fitur lebih lengkap)
@@ -782,13 +782,17 @@ php artisan vendor:publish --tag=poster-config
 
 ### ThinkPHP
 
-`config/web.php`:
+Daftarkan di `app/service.php` (ThinkPHP 8 juga menemukan otomatis lewat `extra.think.services`, `php think service:discover`):
 ```php
-'services' => [
+// app/service.php
+return [
+    app\AppService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\CaptchaService::class,
     Erikwang2013\Poster\Adapters\ThinkPHP\PosterService::class,
-],
+];
 ```
+
+Binding kontainer: `poster.captcha` / `poster.builder` (facade: `Erikwang2013\Poster\Adapters\ThinkPHP\Facades\Captcha` / `Poster`).
 
 ### Webman
 

@@ -109,14 +109,10 @@ class IconElement extends AbstractElement
     {
         // Handle formats: \u{XXXX}, \uXXXX, U+XXXX, XXXX
         $hex = trim(str_replace(['\\u{', '\\u', 'U+', 'u+', '}'], '', $codepoint));
-        if (!ctype_xdigit($hex)) {
+        // 合法码点最多 6 位十六进制；超长串在 PHP 8.6 hexdec 会触发精度 notice
+        if (!ctype_xdigit($hex) || strlen(ltrim($hex, '0')) > 6) {
             return '';
         }
-        $cp = hexdec($hex);
-        // 超长十六进制串会被 hexdec 转成 float，直接传给 mb_chr 会 TypeError
-        if (!is_int($cp)) {
-            return '';
-        }
-        return mb_chr($cp, 'UTF-8') ?: '';
+        return mb_chr(hexdec($hex), 'UTF-8') ?: '';
     }
 }

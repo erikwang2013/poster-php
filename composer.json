@@ -40,7 +40,7 @@
                 "Erikwang2013\\Poster\\Adapters\\Laravel\\PosterServiceProvider"
             ]
         },
-        "thinkphp": {
+        "think": {
             "services": [
                 "Erikwang2013\\Poster\\Adapters\\ThinkPHP\\CaptchaService",
                 "Erikwang2013\\Poster\\Adapters\\ThinkPHP\\PosterService"

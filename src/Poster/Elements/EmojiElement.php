@@ -94,13 +94,10 @@ class EmojiElement extends AbstractElement
         }
         // Support formats: "U+1F600", "1F600", "0x1F600"
         $hex = str_replace(['U+', 'u+', '0x', '0X'], '', trim($codepoint));
-        if (!ctype_xdigit($hex)) {
+        // 合法码点最多 6 位十六进制；超长串在 PHP 8.6 hexdec 会触发精度 notice
+        if (!ctype_xdigit($hex) || strlen(ltrim($hex, '0')) > 6) {
             return '';
         }
-        $cp = hexdec($hex);
-        if (!is_int($cp)) {
-            return '';
-        }
-        return mb_chr($cp, 'UTF-8') ?: '';
+        return mb_chr(hexdec($hex), 'UTF-8') ?: '';
     }
 }
